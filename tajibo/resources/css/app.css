@@ -1,0 +1,777 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+
+@theme {
+    --font-sans: 'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    /* Toborochi Forest & Bloom: tokens semánticos. */
+    --color-background: var(--jardin-background);
+    --color-surface: var(--jardin-surface);
+    --color-surface-elevated: var(--jardin-surface-elevated);
+    --color-border: var(--jardin-border);
+    --color-foreground: var(--jardin-foreground);
+    --color-muted: var(--jardin-muted);
+
+    --color-brand: var(--jardin-brand);
+    --color-brand-hover: var(--jardin-brand-hover);
+    --color-brand-soft: var(--jardin-brand-soft);
+    --color-brand-text: var(--jardin-brand-text);
+    --color-on-brand: var(--jardin-on-brand);
+
+    --color-secondary: var(--jardin-secondary);
+    --color-secondary-hover: var(--jardin-secondary-hover);
+    --color-secondary-soft: var(--jardin-secondary-soft);
+    --color-secondary-text: var(--jardin-secondary-text);
+    --color-on-secondary: var(--jardin-on-secondary);
+
+    --color-success: var(--jardin-success);
+    --color-success-hover: var(--jardin-success-hover);
+    --color-success-text: var(--jardin-success-text);
+    --color-on-success: var(--jardin-on-success);
+
+    --color-warning: var(--jardin-warning);
+    --color-warning-hover: var(--jardin-warning-hover);
+    --color-warning-text: var(--jardin-warning-text);
+    --color-on-warning: var(--jardin-on-warning);
+
+    --color-danger: var(--jardin-danger);
+    --color-danger-hover: var(--jardin-danger-hover);
+    --color-danger-text: var(--jardin-danger-text);
+    --color-on-danger: var(--jardin-on-danger);
+
+    --color-info: var(--jardin-info);
+    --color-info-hover: var(--jardin-info-hover);
+    --color-info-text: var(--jardin-info-text);
+    --color-on-info: var(--jardin-on-info);
+
+    --color-bark: var(--jardin-bark-text);
+    --color-bark-fill: var(--jardin-bark);
+    --color-bark-hover: var(--jardin-bark-hover);
+    --color-on-bark: var(--jardin-on-bark);
+
+    --color-cotton: var(--jardin-cotton);
+    --color-cotton-strong: var(--jardin-cotton-strong);
+    --color-sidebar: var(--jardin-sidebar);
+    --color-sidebar-strong: var(--jardin-sidebar-strong);
+
+    /* Compatibilidad con claves usadas antes de la migración a Tailwind 4. */
+    --color-canvas: var(--jardin-background);
+    --color-ink: var(--jardin-foreground);
+    --color-line: var(--jardin-border);
+    --color-surface-soft: var(--jardin-surface-elevated);
+    --color-surfaceSoft: var(--jardin-surface-elevated);
+    --color-bark-contrast: var(--jardin-on-bark);
+    --color-barkContrast: var(--jardin-on-bark);
+    --color-leaf: var(--jardin-secondary-text);
+    --color-leaf-fill: var(--jardin-secondary);
+    --color-leaf-strong: var(--jardin-secondary-hover);
+    --color-leafStrong: var(--jardin-secondary-hover);
+    --color-leaf-text: var(--jardin-secondary-text);
+    --color-leafContrast: var(--jardin-on-secondary);
+    --color-bloom: var(--jardin-brand-text);
+    --color-bloom-fill: var(--jardin-brand);
+    --color-bloom-strong: var(--jardin-brand-hover);
+    --color-bloomStrong: var(--jardin-brand-hover);
+    --color-bloom-text: var(--jardin-brand-text);
+    --color-bloomContrast: var(--jardin-on-brand);
+    --color-fruit: var(--jardin-success-text);
+    --color-fruit-fill: var(--jardin-success);
+    --color-fruit-text: var(--jardin-success-text);
+    --color-fruitContrast: var(--jardin-on-success);
+    --color-cottonStrong: var(--jardin-cotton-strong);
+    --color-sidebarStrong: var(--jardin-sidebar-strong);
+}
+
+@layer base {
+    :root {
+        color-scheme: light dark;
+
+        /* Valores claros (algodón y marfil). */
+        --jardin-background-lt: #eae5dc;
+        --jardin-surface-lt: #f1ede5;
+        --jardin-surface-elevated-lt: #e5dfd5;
+        --jardin-border-lt: #857c71;
+        --jardin-foreground-lt: #37332f;
+        --jardin-muted-lt: #6a615a;
+
+        --jardin-brand-lt: #f04f91;
+        --jardin-brand-hover-lt: #d93879;
+        --jardin-brand-soft-lt: #f7d5e2;
+        --jardin-brand-text-lt: #b52b66;
+        --jardin-on-brand-lt: #000000;
+
+        --jardin-secondary-lt: #35c982;
+        --jardin-secondary-hover-lt: #20ad70;
+        --jardin-secondary-soft-lt: #d5ebdd;
+        --jardin-secondary-text-lt: #0f6b3e;
+        --jardin-on-secondary-lt: #000000;
+
+        --jardin-success-lt: #168a53;
+        --jardin-success-hover-lt: #0f6b3e;
+        --jardin-success-text-lt: #0f6b3e;
+        --jardin-on-success-lt: #000000;
+
+        --jardin-warning-lt: #a96b16;
+        --jardin-warning-hover-lt: #8a560f;
+        --jardin-warning-text-lt: #8a560f;
+        --jardin-on-warning-lt: #000000;
+
+        --jardin-danger-lt: #cf4545;
+        --jardin-danger-hover-lt: #b32f2f;
+        --jardin-danger-text-lt: #b32f2f;
+        --jardin-on-danger-lt: #000000;
+
+        --jardin-info-lt: #397fa8;
+        --jardin-info-hover-lt: #2c6386;
+        --jardin-info-text-lt: #2c6386;
+        --jardin-on-info-lt: #000000;
+
+        --jardin-bark-lt: #a77b61;
+        --jardin-bark-hover-lt: #8a6149;
+        --jardin-bark-text-lt: #805844;
+        --jardin-on-bark-lt: #000000;
+
+        --jardin-cotton-lt: #e5dfd5;
+        --jardin-cotton-strong-lt: #d5cdc1;
+        --jardin-sidebar-lt: #f1ede5;
+        --jardin-sidebar-strong-lt: #e5dfd5;
+
+        /* Valores oscuros (carbón neutro con acentos del toborochi). */
+        --jardin-background-dk: #151515;
+        --jardin-surface-dk: #202020;
+        --jardin-surface-elevated-dk: #2b2b2b;
+        --jardin-border-dk: #747474;
+        --jardin-foreground-dk: #f4efe6;
+        --jardin-muted-dk: #b0b0b0;
+
+        --jardin-brand-dk: #f04f91;
+        --jardin-brand-hover-dk: #d93879;
+        --jardin-brand-soft-dk: #ff83ae;
+        --jardin-brand-text-dk: #ff83ae;
+        --jardin-on-brand-dk: #000000;
+
+        --jardin-secondary-dk: #35c982;
+        --jardin-secondary-hover-dk: #20ad70;
+        --jardin-secondary-soft-dk: #72e0a8;
+        --jardin-secondary-text-dk: #72e0a8;
+        --jardin-on-secondary-dk: #000000;
+
+        --jardin-success-dk: #72e0a8;
+        --jardin-success-hover-dk: #91e8be;
+        --jardin-success-text-dk: #72e0a8;
+        --jardin-on-success-dk: #000000;
+
+        --jardin-warning-dk: #e7b66b;
+        --jardin-warning-hover-dk: #f0c78a;
+        --jardin-warning-text-dk: #e7b66b;
+        --jardin-on-warning-dk: #000000;
+
+        --jardin-danger-dk: #f07171;
+        --jardin-danger-hover-dk: #f58a8a;
+        --jardin-danger-text-dk: #f07171;
+        --jardin-on-danger-dk: #000000;
+
+        --jardin-info-dk: #78b9d6;
+        --jardin-info-hover-dk: #95cbe1;
+        --jardin-info-text-dk: #78b9d6;
+        --jardin-on-info-dk: #000000;
+
+        --jardin-bark-dk: #b17c5b;
+        --jardin-bark-hover-dk: #c69372;
+        --jardin-bark-text-dk: #c69372;
+        --jardin-on-bark-dk: #000000;
+
+        --jardin-cotton-dk: #2b2b2b;
+        --jardin-cotton-strong-dk: #747474;
+        --jardin-sidebar-dk: #202020;
+        --jardin-sidebar-strong-dk: #2b2b2b;
+
+        /* Fallback light antes de aplicar light-dark() o preferencias del sistema. */
+        --jardin-background: var(--jardin-background-lt);
+        --jardin-surface: var(--jardin-surface-lt);
+        --jardin-surface-elevated: var(--jardin-surface-elevated-lt);
+        --jardin-border: var(--jardin-border-lt);
+        --jardin-foreground: var(--jardin-foreground-lt);
+        --jardin-muted: var(--jardin-muted-lt);
+
+        --jardin-brand: var(--jardin-brand-lt);
+        --jardin-brand-hover: var(--jardin-brand-hover-lt);
+        --jardin-brand-soft: var(--jardin-brand-soft-lt);
+        --jardin-brand-text: var(--jardin-brand-text-lt);
+        --jardin-on-brand: var(--jardin-on-brand-lt);
+
+        --jardin-secondary: var(--jardin-secondary-lt);
+        --jardin-secondary-hover: var(--jardin-secondary-hover-lt);
+        --jardin-secondary-soft: var(--jardin-secondary-soft-lt);
+        --jardin-secondary-text: var(--jardin-secondary-text-lt);
+        --jardin-on-secondary: var(--jardin-on-secondary-lt);
+
+        --jardin-success: var(--jardin-success-lt);
+        --jardin-success-hover: var(--jardin-success-hover-lt);
+        --jardin-success-text: var(--jardin-success-text-lt);
+        --jardin-on-success: var(--jardin-on-success-lt);
+
+        --jardin-warning: var(--jardin-warning-lt);
+        --jardin-warning-hover: var(--jardin-warning-hover-lt);
+        --jardin-warning-text: var(--jardin-warning-text-lt);
+        --jardin-on-warning: var(--jardin-on-warning-lt);
+
+        --jardin-danger: var(--jardin-danger-lt);
+        --jardin-danger-hover: var(--jardin-danger-hover-lt);
+        --jardin-danger-text: var(--jardin-danger-text-lt);
+        --jardin-on-danger: var(--jardin-on-danger-lt);
+
+        --jardin-info: var(--jardin-info-lt);
+        --jardin-info-hover: var(--jardin-info-hover-lt);
+        --jardin-info-text: var(--jardin-info-text-lt);
+        --jardin-on-info: var(--jardin-on-info-lt);
+
+        --jardin-bark: var(--jardin-bark-lt);
+        --jardin-bark-hover: var(--jardin-bark-hover-lt);
+        --jardin-bark-text: var(--jardin-bark-text-lt);
+        --jardin-on-bark: var(--jardin-on-bark-lt);
+
+        --jardin-cotton: var(--jardin-cotton-lt);
+        --jardin-cotton-strong: var(--jardin-cotton-strong-lt);
+        --jardin-sidebar: var(--jardin-sidebar-lt);
+        --jardin-sidebar-strong: var(--jardin-sidebar-strong-lt);
+
+        --jardin-tint-strength: 8%;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme]),
+        html[data-theme='auto'] {
+            color-scheme: dark;
+
+            --jardin-background: var(--jardin-background-dk);
+            --jardin-surface: var(--jardin-surface-dk);
+            --jardin-surface-elevated: var(--jardin-surface-elevated-dk);
+            --jardin-border: var(--jardin-border-dk);
+            --jardin-foreground: var(--jardin-foreground-dk);
+            --jardin-muted: var(--jardin-muted-dk);
+
+            --jardin-brand: var(--jardin-brand-dk);
+            --jardin-brand-hover: var(--jardin-brand-hover-dk);
+            --jardin-brand-soft: var(--jardin-brand-soft-dk);
+            --jardin-brand-text: var(--jardin-brand-text-dk);
+            --jardin-on-brand: var(--jardin-on-brand-dk);
+
+            --jardin-secondary: var(--jardin-secondary-dk);
+            --jardin-secondary-hover: var(--jardin-secondary-hover-dk);
+            --jardin-secondary-soft: var(--jardin-secondary-soft-dk);
+            --jardin-secondary-text: var(--jardin-secondary-text-dk);
+            --jardin-on-secondary: var(--jardin-on-secondary-dk);
+
+            --jardin-success: var(--jardin-success-dk);
+            --jardin-success-hover: var(--jardin-success-hover-dk);
+            --jardin-success-text: var(--jardin-success-text-dk);
+            --jardin-on-success: var(--jardin-on-success-dk);
+
+            --jardin-warning: var(--jardin-warning-dk);
+            --jardin-warning-hover: var(--jardin-warning-hover-dk);
+            --jardin-warning-text: var(--jardin-warning-text-dk);
+            --jardin-on-warning: var(--jardin-on-warning-dk);
+
+            --jardin-danger: var(--jardin-danger-dk);
+            --jardin-danger-hover: var(--jardin-danger-hover-dk);
+            --jardin-danger-text: var(--jardin-danger-text-dk);
+            --jardin-on-danger: var(--jardin-on-danger-dk);
+
+            --jardin-info: var(--jardin-info-dk);
+            --jardin-info-hover: var(--jardin-info-hover-dk);
+            --jardin-info-text: var(--jardin-info-text-dk);
+            --jardin-on-info: var(--jardin-on-info-dk);
+
+            --jardin-bark: var(--jardin-bark-dk);
+            --jardin-bark-hover: var(--jardin-bark-hover-dk);
+            --jardin-bark-text: var(--jardin-bark-text-dk);
+            --jardin-on-bark: var(--jardin-on-bark-dk);
+
+            --jardin-cotton: var(--jardin-cotton-dk);
+            --jardin-cotton-strong: var(--jardin-cotton-strong-dk);
+            --jardin-sidebar: var(--jardin-sidebar-dk);
+            --jardin-sidebar-strong: var(--jardin-sidebar-strong-dk);
+        }
+    }
+
+    @supports (color: light-dark(white, black)) {
+        :root {
+            --jardin-background: light-dark(var(--jardin-background-lt), var(--jardin-background-dk));
+            --jardin-surface: light-dark(var(--jardin-surface-lt), var(--jardin-surface-dk));
+            --jardin-surface-elevated: light-dark(var(--jardin-surface-elevated-lt), var(--jardin-surface-elevated-dk));
+            --jardin-border: light-dark(var(--jardin-border-lt), var(--jardin-border-dk));
+            --jardin-foreground: light-dark(var(--jardin-foreground-lt), var(--jardin-foreground-dk));
+            --jardin-muted: light-dark(var(--jardin-muted-lt), var(--jardin-muted-dk));
+
+            --jardin-brand: light-dark(var(--jardin-brand-lt), var(--jardin-brand-dk));
+            --jardin-brand-hover: light-dark(var(--jardin-brand-hover-lt), var(--jardin-brand-hover-dk));
+            --jardin-brand-soft: light-dark(var(--jardin-brand-soft-lt), var(--jardin-brand-soft-dk));
+            --jardin-brand-text: light-dark(var(--jardin-brand-text-lt), var(--jardin-brand-text-dk));
+            --jardin-on-brand: light-dark(var(--jardin-on-brand-lt), var(--jardin-on-brand-dk));
+
+            --jardin-secondary: light-dark(var(--jardin-secondary-lt), var(--jardin-secondary-dk));
+            --jardin-secondary-hover: light-dark(var(--jardin-secondary-hover-lt), var(--jardin-secondary-hover-dk));
+            --jardin-secondary-soft: light-dark(var(--jardin-secondary-soft-lt), var(--jardin-secondary-soft-dk));
+            --jardin-secondary-text: light-dark(var(--jardin-secondary-text-lt), var(--jardin-secondary-text-dk));
+            --jardin-on-secondary: light-dark(var(--jardin-on-secondary-lt), var(--jardin-on-secondary-dk));
+
+            --jardin-success: light-dark(var(--jardin-success-lt), var(--jardin-success-dk));
+            --jardin-success-hover: light-dark(var(--jardin-success-hover-lt), var(--jardin-success-hover-dk));
+            --jardin-success-text: light-dark(var(--jardin-success-text-lt), var(--jardin-success-text-dk));
+            --jardin-on-success: light-dark(var(--jardin-on-success-lt), var(--jardin-on-success-dk));
+
+            --jardin-warning: light-dark(var(--jardin-warning-lt), var(--jardin-warning-dk));
+            --jardin-warning-hover: light-dark(var(--jardin-warning-hover-lt), var(--jardin-warning-hover-dk));
+            --jardin-warning-text: light-dark(var(--jardin-warning-text-lt), var(--jardin-warning-text-dk));
+            --jardin-on-warning: light-dark(var(--jardin-on-warning-lt), var(--jardin-on-warning-dk));
+
+            --jardin-danger: light-dark(var(--jardin-danger-lt), var(--jardin-danger-dk));
+            --jardin-danger-hover: light-dark(var(--jardin-danger-hover-lt), var(--jardin-danger-hover-dk));
+            --jardin-danger-text: light-dark(var(--jardin-danger-text-lt), var(--jardin-danger-text-dk));
+            --jardin-on-danger: light-dark(var(--jardin-on-danger-lt), var(--jardin-on-danger-dk));
+
+            --jardin-info: light-dark(var(--jardin-info-lt), var(--jardin-info-dk));
+            --jardin-info-hover: light-dark(var(--jardin-info-hover-lt), var(--jardin-info-hover-dk));
+            --jardin-info-text: light-dark(var(--jardin-info-text-lt), var(--jardin-info-text-dk));
+            --jardin-on-info: light-dark(var(--jardin-on-info-lt), var(--jardin-on-info-dk));
+
+            --jardin-bark: light-dark(var(--jardin-bark-lt), var(--jardin-bark-dk));
+            --jardin-bark-hover: light-dark(var(--jardin-bark-hover-lt), var(--jardin-bark-hover-dk));
+            --jardin-bark-text: light-dark(var(--jardin-bark-text-lt), var(--jardin-bark-text-dk));
+            --jardin-on-bark: light-dark(var(--jardin-on-bark-lt), var(--jardin-on-bark-dk));
+
+            --jardin-cotton: light-dark(var(--jardin-cotton-lt), var(--jardin-cotton-dk));
+            --jardin-cotton-strong: light-dark(var(--jardin-cotton-strong-lt), var(--jardin-cotton-strong-dk));
+            --jardin-sidebar: light-dark(var(--jardin-sidebar-lt), var(--jardin-sidebar-dk));
+            --jardin-sidebar-strong: light-dark(var(--jardin-sidebar-strong-lt), var(--jardin-sidebar-strong-dk));
+        }
+    }
+
+    html[data-theme='light'] {
+        color-scheme: light;
+
+        --jardin-background: var(--jardin-background-lt);
+        --jardin-surface: var(--jardin-surface-lt);
+        --jardin-surface-elevated: var(--jardin-surface-elevated-lt);
+        --jardin-border: var(--jardin-border-lt);
+        --jardin-foreground: var(--jardin-foreground-lt);
+        --jardin-muted: var(--jardin-muted-lt);
+
+        --jardin-brand: var(--jardin-brand-lt);
+        --jardin-brand-hover: var(--jardin-brand-hover-lt);
+        --jardin-brand-soft: var(--jardin-brand-soft-lt);
+        --jardin-brand-text: var(--jardin-brand-text-lt);
+        --jardin-on-brand: var(--jardin-on-brand-lt);
+
+        --jardin-secondary: var(--jardin-secondary-lt);
+        --jardin-secondary-hover: var(--jardin-secondary-hover-lt);
+        --jardin-secondary-soft: var(--jardin-secondary-soft-lt);
+        --jardin-secondary-text: var(--jardin-secondary-text-lt);
+        --jardin-on-secondary: var(--jardin-on-secondary-lt);
+
+        --jardin-success: var(--jardin-success-lt);
+        --jardin-success-hover: var(--jardin-success-hover-lt);
+        --jardin-success-text: var(--jardin-success-text-lt);
+        --jardin-on-success: var(--jardin-on-success-lt);
+
+        --jardin-warning: var(--jardin-warning-lt);
+        --jardin-warning-hover: var(--jardin-warning-hover-lt);
+        --jardin-warning-text: var(--jardin-warning-text-lt);
+        --jardin-on-warning: var(--jardin-on-warning-lt);
+
+        --jardin-danger: var(--jardin-danger-lt);
+        --jardin-danger-hover: var(--jardin-danger-hover-lt);
+        --jardin-danger-text: var(--jardin-danger-text-lt);
+        --jardin-on-danger: var(--jardin-on-danger-lt);
+
+        --jardin-info: var(--jardin-info-lt);
+        --jardin-info-hover: var(--jardin-info-hover-lt);
+        --jardin-info-text: var(--jardin-info-text-lt);
+        --jardin-on-info: var(--jardin-on-info-lt);
+
+        --jardin-bark: var(--jardin-bark-lt);
+        --jardin-bark-hover: var(--jardin-bark-hover-lt);
+        --jardin-bark-text: var(--jardin-bark-text-lt);
+        --jardin-on-bark: var(--jardin-on-bark-lt);
+
+        --jardin-cotton: var(--jardin-cotton-lt);
+        --jardin-cotton-strong: var(--jardin-cotton-strong-lt);
+        --jardin-sidebar: var(--jardin-sidebar-lt);
+        --jardin-sidebar-strong: var(--jardin-sidebar-strong-lt);
+    }
+
+    html[data-theme='dark'] {
+        color-scheme: dark;
+
+        --jardin-background: var(--jardin-background-dk);
+        --jardin-surface: var(--jardin-surface-dk);
+        --jardin-surface-elevated: var(--jardin-surface-elevated-dk);
+        --jardin-border: var(--jardin-border-dk);
+        --jardin-foreground: var(--jardin-foreground-dk);
+        --jardin-muted: var(--jardin-muted-dk);
+
+        --jardin-brand: var(--jardin-brand-dk);
+        --jardin-brand-hover: var(--jardin-brand-hover-dk);
+        --jardin-brand-soft: var(--jardin-brand-soft-dk);
+        --jardin-brand-text: var(--jardin-brand-text-dk);
+        --jardin-on-brand: var(--jardin-on-brand-dk);
+
+        --jardin-secondary: var(--jardin-secondary-dk);
+        --jardin-secondary-hover: var(--jardin-secondary-hover-dk);
+        --jardin-secondary-soft: var(--jardin-secondary-soft-dk);
+        --jardin-secondary-text: var(--jardin-secondary-text-dk);
+        --jardin-on-secondary: var(--jardin-on-secondary-dk);
+
+        --jardin-success: var(--jardin-success-dk);
+        --jardin-success-hover: var(--jardin-success-hover-dk);
+        --jardin-success-text: var(--jardin-success-text-dk);
+        --jardin-on-success: var(--jardin-on-success-dk);
+
+        --jardin-warning: var(--jardin-warning-dk);
+        --jardin-warning-hover: var(--jardin-warning-hover-dk);
+        --jardin-warning-text: var(--jardin-warning-text-dk);
+        --jardin-on-warning: var(--jardin-on-warning-dk);
+
+        --jardin-danger: var(--jardin-danger-dk);
+        --jardin-danger-hover: var(--jardin-danger-hover-dk);
+        --jardin-danger-text: var(--jardin-danger-text-dk);
+        --jardin-on-danger: var(--jardin-on-danger-dk);
+
+        --jardin-info: var(--jardin-info-dk);
+        --jardin-info-hover: var(--jardin-info-hover-dk);
+        --jardin-info-text: var(--jardin-info-text-dk);
+        --jardin-on-info: var(--jardin-on-info-dk);
+
+        --jardin-bark: var(--jardin-bark-dk);
+        --jardin-bark-hover: var(--jardin-bark-hover-dk);
+        --jardin-bark-text: var(--jardin-bark-text-dk);
+        --jardin-on-bark: var(--jardin-on-bark-dk);
+
+        --jardin-cotton: var(--jardin-cotton-dk);
+        --jardin-cotton-strong: var(--jardin-cotton-strong-dk);
+        --jardin-sidebar: var(--jardin-sidebar-dk);
+        --jardin-sidebar-strong: var(--jardin-sidebar-strong-dk);
+    }
+
+    html[data-theme='auto'] {
+        color-scheme: light dark;
+    }
+
+    html {
+        min-height: 100%;
+        accent-color: var(--color-secondary);
+        background-color: var(--color-background);
+        scrollbar-color: var(--color-border) var(--color-background);
+    }
+
+    body {
+        min-height: 100vh;
+        background-color: var(--color-background);
+        color: var(--color-foreground);
+    }
+
+    ::selection {
+        background-color: var(--color-brand);
+        color: var(--color-on-brand);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brand-text);
+        outline-offset: 2px;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+        font: inherit;
+    }
+}
+
+@layer utilities {
+    *,
+    ::before,
+    ::after {
+        --tw-ring-offset-color: var(--color-surface);
+    }
+}
+
+@layer components {
+    .card-jardin {
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 2px color-mix(in srgb, var(--color-foreground) 6%, transparent);
+        color: var(--color-foreground);
+    }
+
+    .bg-jardin-glow {
+        background-image: radial-gradient(
+            circle at 10% 0%,
+            var(--color-surface-elevated),
+            var(--color-background) 55%
+        );
+    }
+
+    .btn-jardin {
+        align-items: center;
+        background-color: var(--color-brand);
+        border: 1px solid transparent;
+        border-radius: 0.625rem;
+        color: var(--color-on-brand);
+        display: inline-flex;
+        font-size: 0.75rem;
+        font-weight: 600;
+        justify-content: center;
+        letter-spacing: 0.05em;
+        padding: 0.5rem 1rem;
+        text-transform: uppercase;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .btn-jardin:hover {
+        background-color: var(--color-brand-hover);
+    }
+
+    .btn-jardin:disabled {
+        opacity: 0.5;
+    }
+
+    .btn-jardin-secundario {
+        background-color: color-mix(
+            in srgb,
+            var(--color-secondary-text) var(--jardin-tint-strength),
+            var(--color-surface)
+        );
+        border-color: var(--color-secondary-text);
+        color: var(--color-secondary-text);
+    }
+
+    .btn-jardin-secundario:hover {
+        background-color: color-mix(
+            in srgb,
+            var(--color-secondary-text) 15%,
+            var(--color-surface)
+        );
+    }
+
+    .btn-jardin-danger,
+    .btn-jardin-bark {
+        background-color: var(--color-danger);
+        color: var(--color-on-danger);
+    }
+
+    .btn-jardin-danger:hover,
+    .btn-jardin-bark:hover {
+        background-color: var(--color-danger-hover);
+    }
+
+    .badge-promo {
+        background-color: var(--color-brand);
+        color: var(--color-on-brand);
+    }
+
+    .badge-stock {
+        background-color: var(--color-success);
+        color: var(--color-on-success);
+    }
+
+    .badge-bark {
+        background-color: var(--color-bark-fill);
+        color: var(--color-on-bark);
+    }
+
+    .badge-leaf,
+    .badge-bloom-suave,
+    .badge-fruit {
+        border-radius: 9999px;
+        display: inline-flex;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.25rem 0.75rem;
+    }
+
+    .badge-leaf {
+        background-color: color-mix(
+            in srgb,
+            var(--color-secondary-text) var(--jardin-tint-strength),
+            var(--color-surface)
+        );
+        color: var(--color-secondary-text);
+    }
+
+    .badge-bloom-suave {
+        background-color: color-mix(
+            in srgb,
+            var(--color-brand-text) var(--jardin-tint-strength),
+            var(--color-surface)
+        );
+        color: var(--color-brand-text);
+    }
+
+    .badge-fruit {
+        background-color: color-mix(
+            in srgb,
+            var(--color-success-text) var(--jardin-tint-strength),
+            var(--color-surface)
+        );
+        color: var(--color-success-text);
+    }
+
+    .sidebar-jardin {
+        background-color: var(--color-sidebar);
+        border-inline-end: 1px solid var(--color-border);
+        color: var(--color-foreground);
+    }
+
+    .sidebar-link {
+        align-items: center;
+        border-radius: 0.625rem;
+        color: var(--color-muted);
+        display: flex;
+        font-size: 0.875rem;
+        font-weight: 500;
+        gap: 0.75rem;
+        min-height: 2.75rem;
+        padding: 0.625rem 0.75rem;
+        transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+        width: 100%;
+    }
+
+    .sidebar-link:hover {
+        background-color: var(--color-surface-elevated);
+        color: var(--color-foreground);
+    }
+
+    .sidebar-link-active,
+    .sidebar-link-active:hover {
+        background-color: color-mix(
+            in srgb,
+            var(--color-brand-text) var(--jardin-tint-strength),
+            var(--color-sidebar)
+        );
+        box-shadow: inset 3px 0 0 var(--color-brand-text);
+        color: var(--color-brand-text);
+    }
+
+    .sidebar-link-collapsed {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    .tabla-jardin {
+        border-collapse: separate;
+        border-spacing: 0;
+        color: var(--color-foreground);
+        width: 100%;
+    }
+
+    .tabla-jardin thead {
+        background-color: var(--color-cotton);
+        color: var(--color-muted);
+    }
+
+    .tabla-jardin th,
+    .tabla-jardin td {
+        border-bottom: 1px solid var(--color-border);
+        padding: 0.75rem;
+        text-align: left;
+    }
+
+    .tabla-jardin tbody tr:hover {
+        background-color: var(--color-surface-elevated);
+    }
+
+    .bg-jardin-overlay {
+        background-color: color-mix(in srgb, var(--color-background) 78%, transparent);
+    }
+}
+
+@media (forced-colors: active) {
+    :root:not([data-theme]),
+    html[data-theme='auto'],
+    html[data-theme='light'],
+    html[data-theme='dark'] {
+        --jardin-background: Canvas;
+        --jardin-surface: Canvas;
+        --jardin-surface-elevated: Canvas;
+        --jardin-border: CanvasText;
+        --jardin-foreground: CanvasText;
+        --jardin-muted: CanvasText;
+
+        --jardin-brand: LinkText;
+        --jardin-brand-hover: Highlight;
+        --jardin-brand-soft: Canvas;
+        --jardin-brand-text: LinkText;
+        --jardin-on-brand: ButtonText;
+
+        --jardin-secondary: LinkText;
+        --jardin-secondary-hover: Highlight;
+        --jardin-secondary-soft: Canvas;
+        --jardin-secondary-text: LinkText;
+        --jardin-on-secondary: ButtonText;
+
+        --jardin-success: LinkText;
+        --jardin-success-hover: Highlight;
+        --jardin-success-text: LinkText;
+        --jardin-on-success: ButtonText;
+
+        --jardin-warning: LinkText;
+        --jardin-warning-hover: Highlight;
+        --jardin-warning-text: LinkText;
+        --jardin-on-warning: ButtonText;
+
+        --jardin-danger: LinkText;
+        --jardin-danger-hover: Highlight;
+        --jardin-danger-text: LinkText;
+        --jardin-on-danger: ButtonText;
+
+        --jardin-info: LinkText;
+        --jardin-info-hover: Highlight;
+        --jardin-info-text: LinkText;
+        --jardin-on-info: ButtonText;
+
+        --jardin-bark: ButtonText;
+        --jardin-bark-hover: Highlight;
+        --jardin-bark-text: ButtonText;
+        --jardin-on-bark: ButtonFace;
+
+        --jardin-cotton: Canvas;
+        --jardin-cotton-strong: CanvasText;
+        --jardin-sidebar: Canvas;
+        --jardin-sidebar-strong: Canvas;
+    }
+
+    .card-jardin,
+    .sidebar-jardin,
+    .tabla-jardin th,
+    .tabla-jardin td {
+        border: 1px solid CanvasText;
+    }
+
+    .bg-jardin-overlay {
+        background-color: Canvas;
+    }
+}
+
+/* Tailwind Forms usa blanco puro por defecto; aquí se alinea con algodón/carbón. */
+input:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']):not([type='reset']),
+select,
+textarea {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-foreground);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--color-muted);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-secondary-text);
+}
