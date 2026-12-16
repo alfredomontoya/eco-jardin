@@ -24,7 +24,10 @@ class ComboResource extends JsonResource
             'is_featured' => (bool) $this->is_featured,
             'points_multiplier' => (string) $this->points_multiplier,
             'is_active' => (bool) $this->is_active,
-            'items' => ComboItemResource::collection($this->whenLoaded('items')),
+            'items' => $this->whenLoaded(
+                'items',
+                fn () => ComboItemResource::collection($this->items)->resolve($request)
+            ),
         ];
     }
 }

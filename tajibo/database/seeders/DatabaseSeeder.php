@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\PointsMultiplier;
 use App\Enums\UserRole;
+use App\Models\Client;
 use App\Models\Combo;
 use App\Models\Product;
 use App\Models\User;
@@ -38,6 +39,7 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
+        Client::factory()->count(30)->create();
         $this->seedCatalog();
     }
 

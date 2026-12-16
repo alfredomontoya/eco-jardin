@@ -18,7 +18,10 @@ class ComboItemResource extends JsonResource
             'label' => $this->label,
             'quantity' => $this->quantity,
             'sort_order' => $this->sort_order,
-            'options' => ComboItemOptionResource::collection($this->whenLoaded('options')),
+            'options' => $this->whenLoaded(
+                'options',
+                fn () => ComboItemOptionResource::collection($this->options)->resolve($request)
+            ),
         ];
     }
 }
