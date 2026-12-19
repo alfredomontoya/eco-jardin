@@ -1,0 +1,6 @@
+Recursos extraidos del boceto visual proporcionado para Patuju.
+Son recortes de una imagen compuesta, no los archivos originales por capas.
+Los recortes de productos y avatar tienen resolucion fuente pequena y fueron ampliados;
+utilizarlos como placeholders de desarrollo, no como fotografia final de produccion.
+El banner y la promocion contienen partes de la composicion original; revisar antes de usarlos
+como fondos con texto superpuesto en React.

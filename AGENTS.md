@@ -7,7 +7,7 @@ Actúa como un **Ingeniero de Software Senior y Arquitecto de Sistemas**. Tu res
 
 ### Reglas de Ejecución en OpenCode
 
-- **Planificación antes de codificar:** Antes de crear o modificar archivos en un módulo, analiza el impacto en base de datos MySQL, políticas de permisos, inventario por porciones, puntos y contratos Inertia/API.
+- **Planificación antes de codificar:** Antes de crear o modificar archivos en un módulo, analiza el impacto en base de datos MySQL, políticas de permisos, inventario por porciones, puntos y contratos API REST/Inertia.
 - **Desarrollo por subsistema:** Respeta estrictamente los límites del subsistema solicitado en cada tarea. Nunca mezcles lógica de negocio en controladores, vistas Inertia, componentes React/React Native ni webhooks de WhatsApp.
 - **Cero supuestos ocultos:** No inventes endpoints, campos ni reglas fuera de esta especificación. Si una definición de un subsistema aún está pendiente, indícalo explícitamente antes de implementar.
 - **Integridad y concurrencia:** Toda operación que modifique **stock/porciones**, **ventas**, **compras**, **puntos**, **números de rifa** o **canjes** debe ejecutarse dentro de transacciones atómicas (`DB::transaction`) con bloqueo pesimista (`lockForUpdate`) donde corresponda.
@@ -16,11 +16,12 @@ Actúa como un **Ingeniero de Software Senior y Arquitecto de Sistemas**. Tu res
 
 ## 2. STACK TECNOLÓGICO OBLIGATORIO
 
-- **Backend y Aplicación Web Integrada:** **Laravel 13** con **Inertia.js** (`@inertiajs/react`), **React** y **TypeScript**.
+- **Backend Core (Toborochi):** **Laravel 13** + **MySQL** en el directorio `toborochi/`. Es la única fuente de verdad; expone la **API REST versionada** para los clientes y conserva sus propias vistas Inertia internas.
 - **Base de datos:** **MySQL** (claves foráneas estrictas, índices únicos, `SoftDeletes` en entidades críticas y control de concurrencia).
-- **Aplicaciones Web (Patujú ERP y Orquídea Pública):** **React** + **TypeScript** vía **Inertia.js**, aplicando `GoogleChrome/modern-web-guidance`.
-- **Aplicaciones Móviles (Lirio Clientes y App Móvil CRM Propietario):** **React Native** + **TypeScript**, conectadas a la API REST versionada de **Tajibo**.
-- **Chatbot (Tarumá — WhatsApp):** Integrado con **WhatsApp Cloud API** (mensajes interactivos, listas/botones rápidos y plantillas de alertas promocionales) conectado mediante webhooks y colas (`Jobs`) a **Tajibo** (Laravel 13).
+- **Frontend ERP (Patujú):** **React** + **TypeScript** standalone en el directorio `patuju/`, consume la API REST de **Toborochi** mediante `VITE_API_URL` y aplica `GoogleChrome/modern-web-guidance`.
+- **Aplicación Web Pública (Orquídea / Cattleya):** **React** + **TypeScript**; su modo de integración con el backend queda pendiente de definición.
+- **Aplicaciones Móviles (Lirio Clientes y App Móvil CRM Propietario):** **React Native** + **TypeScript**, conectadas a la API REST versionada de **Toborochi**.
+- **Chatbot (Tarumá — WhatsApp):** Integrado con **WhatsApp Cloud API** (mensajes interactivos, listas/botones rápidos y plantillas de alertas promocionales) conectado mediante webhooks y colas (`Jobs`) a **Toborochi** (Laravel 13).
 
 ---
 
@@ -30,11 +31,11 @@ Aplica las siguientes skills instaladas en OpenCode según la capa del proyecto:
 
 1. **`modern-web-guidance` (`GoogleChrome/modern-web-guidance` — Vistas Web Patujú y Orquídea):**
    - Prioriza estándares modernos de la plataforma web (HTML semántico, CSS moderno, formularios nativos resilientes, accesibilidad WCAG/teclado y rendimiento).
-2. **`clean-code-in-laravel` (`ahmadmayahi/clean-code-in-laravel` — Backend Tajibo en Laravel 13):**
+2. **`clean-code-in-laravel` (`ahmadmayahi/clean-code-in-laravel` — Backend Toborochi en Laravel 13):**
    - Controladores delgados (reciben `FormRequest`, ejecutan una `Action` o `Service` y devuelven `Inertia::render(...)` o un `JsonResource`).
    - Validaciones en `FormRequest`, autorización en `Policies`, estados en `Enums` tipados de PHP y lógica de negocio en `Actions`.
-3. **`vercel-react-best-practices` (`vercel-labs/agent-skills` — React + TypeScript + Inertia):**
-   - Componentes modulares, tipado estricto en TypeScript (prohibido `any`), props tipadas para páginas/componentes de Inertia, prevención de *waterfalls* y manejo explícito de estados de carga, vacío y error.
+3. **`vercel-react-best-practices` (`vercel-labs/agent-skills` — React + TypeScript):**
+   - Componentes modulares, tipado estricto en TypeScript (prohibido `any`), props tipadas para páginas/componentes React (Inertia o standalone), prevención de *waterfalls* y manejo explícito de estados de carga, vacío y error.
 4. **`react-native-best-practices` (`callstackincubator/agent-skills` — Lirio y App Móvil CRM Propietario):**
    - Apertura rápida, listas optimizadas, navegación limpia, manejo resiliente de red/caché y UX táctil fluida en React Native + TypeScript.
 
@@ -42,17 +43,24 @@ Aplica las siguientes skills instaladas en OpenCode según la capa del proyecto:
 
 ## 4. ARQUITECTURA DEL ECOSISTEMA "JARDÍN"
 
-1. **Tajibo (Backend Core — Laravel 13 + MySQL):**
-   - Núcleo robusto del servidor y única fuente de verdad.
+**Mapa de directorios actual:**
+
+- `toborochi/`: backend Laravel 13, renombrado a **Toborochi**. Núcleo del sistema y única fuente de verdad.
+- `patuju/`: frontend React + TypeScript standalone del ERP.
+- Los directorios de Orquídea, Lirio, CRM móvil y Tarumá quedan pendientes de creación.
+
+1. **Toborochi (Backend Core — Laravel 13 + MySQL — `toborochi/`):**
+   - Núcleo robusto del servidor y única fuente de verdad. El renombre a **Toborochi** aplica a código, configuración, documentación e interfaz; no deben quedar referencias al nombre anterior.
    - Gestiona autenticación, RBAC, catálogo, sabores, combos, inventario por envases/porciones, compras, ventas, pedidos, programa de puntos, campañas de sorteo, canjes, muro social, respuestas Inertia y API/webhooks para móviles y WhatsApp.
-2. **Patujú (App Web ERP — Laravel 13 + Inertia + React + TypeScript):**
+2. **Patujú (App Web ERP — React + TypeScript standalone — `patuju/`):**
    - Panel interno de operación y administración: POS de mostrador, dashboard con gráficos consolidados, alertas de stock bajo, compras de envases, curaduría de `visible_en_web`, campañas de puntos/sorteos/incentivos y control de usuarios.
-3. **Orquídea / Cattleya (App Web Pública — Laravel 13 + Inertia + React + TypeScript):**
-   - Vitrina web pública compartible con clientes/socios.
+   - Consume la **API REST versionada de Toborochi** mediante `VITE_API_URL`. Estado actual: esqueleto visual navegable con datos ficticios tipados; las operaciones de escritura se conectan en una etapa posterior.
+3. **Orquídea / Cattleya (App Web Pública — React + TypeScript):**
+   - Vitrina web pública compartible con clientes/socios; su integración con el backend está pendiente de definición.
    - Muestra productos, promociones, combos, descripciones, parámetros del sorteo y premios; permite realizar pedidos/compras en línea, canjear puntos y participar en noticias/campañas de incentivo (comentarios, reacciones con múltiples íconos tipo red social y subida de fotos con descripción).
 4. **Lirio (App Móvil Clientes — React Native + TypeScript):**
    - Aplicación móvil ligera, limpia y de rápida apertura para clientes.
-   - Permite explorar productos, sabores, descripciones, promociones y combos, consultar disponibilidad y realizar pedidos/compras contra **Tajibo**.
+   - Permite explorar productos, sabores, descripciones, promociones y combos, consultar disponibilidad y realizar pedidos/compras contra **Toborochi**.
 5. **App Móvil CRM del Propietario (React Native + TypeScript):**
    - Aplicación móvil exclusiva para el **Propietario** como CRM y monitoreo directivo.
    - Permite consultar fichas de clientes, historial de compras, preferencias, saldo de puntos, notas de seguimiento, ventas del día y alertas de stock bajo, respetando estrictamente la prohibición de eliminar registros.
@@ -69,7 +77,7 @@ Aplica las siguientes skills instaladas en OpenCode según la capa del proyecto:
    - Único rol que puede anular/eliminar registros (mediante `SoftDeletes` y auditoría).
 2. **Propietario:**
    - Acceso completo a operación, dashboard global, reportes, compras, ventas, catálogo, parametrización de canjes de puntos (rifas y productos), campañas de incentivo/noticias y App Móvil CRM.
-   - **REGLA CRÍTICA E INQUEBRANTABLE:** El Propietario **NO puede eliminar datos/registros** bajo ninguna circunstancia (ni en UI ni en endpoints/acciones de Tajibo).
+   - **REGLA CRÍTICA E INQUEBRANTABLE:** El Propietario **NO puede eliminar datos/registros** bajo ninguna circunstancia (ni en UI ni en endpoints/acciones de Toborochi).
 3. **Asistente:**
    - Acceso operativo de mostrador: puede **registrar ventas** y **agregar nuevos productos/sabores**.
    - No puede eliminar registros, no gestiona usuarios, no configura campañas/canjes ni accede a reportes financieros globales o costos de compras.
