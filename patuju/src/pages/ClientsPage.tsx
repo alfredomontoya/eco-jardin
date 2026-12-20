@@ -28,6 +28,7 @@ export default function ClientsPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<ClientStatus>('active');
   const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
   const [formErrors, setFormErrors] = useState<ValidationErrors>({});
@@ -36,8 +37,8 @@ export default function ClientsPage() {
 
   const debouncedSearch = useDebouncedValue(search);
   const params = useMemo(
-    () => ({ q: debouncedSearch.trim(), status, page }),
-    [debouncedSearch, status, page],
+    () => ({ q: debouncedSearch.trim(), status, page, perPage }),
+    [debouncedSearch, status, page, perPage],
   );
   const { list, create, update, archive, restore } = useClients(params);
 
@@ -45,6 +46,11 @@ export default function ClientsPage() {
   const canUpdate = permissions.updateClients;
   const canDelete = permissions.deleteClients;
   const canRestore = permissions.restoreClients;
+
+  const changePerPage = (next: number): void => {
+    setPerPage(next);
+    setPage(1);
+  };
 
   useEffect(() => {
     setPage(1);
@@ -91,7 +97,7 @@ export default function ClientsPage() {
         key: 'actions',
         header: 'Acciones',
         cell: (client) => (
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="table-actions">
             {status === 'active' && canUpdate && (
               <button
                 type="button"
@@ -110,23 +116,23 @@ export default function ClientsPage() {
             {status === 'active' && canDelete && (
               <button
                 type="button"
-                className="btn-secondary btn-secondary-danger"
+                className="btn-icon btn-icon-danger"
                 aria-label={`Dar de baja a ${client.fullName}`}
+                title="Dar de baja"
                 onClick={() => setConfirmation({ kind: 'archive', client })}
               >
-                <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Dar de baja
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
             {status === 'trashed' && canRestore && (
               <button
                 type="button"
-                className="btn-secondary"
+                className="btn-icon"
                 aria-label={`Restaurar a ${client.fullName}`}
+                title="Restaurar"
                 onClick={() => setConfirmation({ kind: 'restore', client })}
               >
-                <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Restaurar
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -279,7 +285,7 @@ export default function ClientsPage() {
           <div className="flex gap-2" role="group" aria-label="Estado de los clientes">
             <button
               type="button"
-              className={status === 'active' ? 'pill pill-green' : 'pill pill-neutral'}
+              className={status === 'active' ? 'filter-toggle filter-toggle-active' : 'filter-toggle'}
               aria-pressed={status === 'active'}
               onClick={() => setStatus('active')}
             >
@@ -287,7 +293,7 @@ export default function ClientsPage() {
             </button>
             <button
               type="button"
-              className={status === 'trashed' ? 'pill pill-green' : 'pill pill-neutral'}
+              className={status === 'trashed' ? 'filter-toggle filter-toggle-active' : 'filter-toggle'}
               aria-pressed={status === 'trashed'}
               onClick={() => setStatus('trashed')}
             >
@@ -325,7 +331,14 @@ export default function ClientsPage() {
                 />
               }
             />
-            {meta && <Pagination meta={meta} onPageChange={setPage} />}
+            {meta && (
+              <Pagination
+                meta={meta}
+                perPage={perPage}
+                onPageChange={setPage}
+                onPerPageChange={changePerPage}
+              />
+            )}
           </>
         )}
       </section>

@@ -22,6 +22,7 @@ class ClientResource extends JsonResource
             'email' => $this->email,
             'telefono' => $this->telefono,
             'direccion' => $this->direccion,
+            'points_balance' => (string) $this->points_balance,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
             'deleted_at' => $this->deleted_at?->toISOString(),

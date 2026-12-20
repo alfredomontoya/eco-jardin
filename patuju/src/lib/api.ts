@@ -23,16 +23,18 @@ function resolveApiBaseUrl(value: string): string {
   if (typeof window === 'undefined') return value;
 
   const frontendHost = window.location.hostname;
-  const localHosts = ['localhost', '127.0.0.1', '::1', ''];
+  const localHosts = ['localhost', '127.0.0.1', '::1'];
 
+  // Si Patujú se abre desde otro equipo (IP LAN), usar el mismo host para la
+  // API. Así la cookie de sesión/XSRF de Sanctum queda en primera parte y el
+  // navegador puede leer XSRF-TOKEN para enviarlo en X-XSRF-TOKEN.
   if (localHosts.includes(frontendHost)) return value;
 
   try {
     const url = new URL(value);
-    if (localHosts.includes(url.hostname)) return value;
+    if (!localHosts.includes(url.hostname)) return value;
 
     url.hostname = frontendHost;
-
     return url.toString().replace(/\/$/, '');
   } catch {
     return value;

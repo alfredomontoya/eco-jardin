@@ -25,6 +25,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 const EMPTY_PERMISSIONS: AppPermissions = {
   viewClients: false,
   createClients: false,
+  createPosClients: false,
   updateClients: false,
   deleteClients: false,
   restoreClients: false,
@@ -34,6 +35,12 @@ const EMPTY_PERMISSIONS: AppPermissions = {
   manageCombos: false,
   deleteCatalog: false,
   restoreCatalog: false,
+  viewSales: false,
+  createSales: false,
+  confirmSales: false,
+  discardSales: false,
+  cancelSales: false,
+  manageTakeawayFee: false,
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {

@@ -56,6 +56,7 @@ export default function ProductsPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<CatalogStatus>('active');
   const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [formErrors, setFormErrors] = useState<ValidationErrors>({});
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
@@ -63,8 +64,8 @@ export default function ProductsPage() {
 
   const debouncedSearch = useDebouncedValue(search);
   const params = useMemo(
-    () => ({ q: debouncedSearch.trim(), status, page }),
-    [debouncedSearch, status, page],
+    () => ({ q: debouncedSearch.trim(), status, page, perPage }),
+    [debouncedSearch, status, page, perPage],
   );
 
   const productsCatalog = useProducts(params, tab === 'products');
@@ -79,6 +80,11 @@ export default function ProductsPage() {
   };
   const canDelete = permissions.deleteCatalog;
   const canRestore = permissions.restoreCatalog;
+
+  const changePerPage = (next: number): void => {
+    setPerPage(next);
+    setPage(1);
+  };
 
   useEffect(() => {
     setPage(1);
@@ -213,9 +219,19 @@ export default function ProductsPage() {
               fallbackLabel="Producto"
             />
             <div className="min-w-0">
-              <p className="truncate font-semibold text-[#4D4D4D]">{product.name}</p>
+              <p className="flex items-center gap-2 truncate font-semibold text-[#4D4D4D]">
+                {product.flavorColor && (
+                  <span
+                    className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-[#DDDDDD]"
+                    style={{ backgroundColor: product.flavorColor }}
+                    aria-hidden="true"
+                    title={`Color ${product.flavorColor}`}
+                  />
+                )}
+                <span className="truncate">{product.name}</span>
+              </p>
               <p className="truncate text-xs text-[#7a7a7a]">
-                {product.variants.length} sabor{product.variants.length === 1 ? '' : 'es'} configurado
+                {product.categoryLabel} · {product.variants.length} sabor{product.variants.length === 1 ? '' : 'es'} configurado
                 {product.variants.length === 1 ? '' : 's'}
               </p>
             </div>
@@ -254,7 +270,7 @@ export default function ProductsPage() {
         key: 'actions',
         header: 'Acciones',
         cell: (product) => (
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="table-actions">
             {status === 'active' && canManage.products && (
               <button
                 type="button"
@@ -269,8 +285,9 @@ export default function ProductsPage() {
             {status === 'active' && canDelete && (
               <button
                 type="button"
-                className="btn-secondary btn-secondary-danger"
+                className="btn-icon btn-icon-danger"
                 aria-label={`Dar de baja ${product.name}`}
+                title="Dar de baja"
                 onClick={() =>
                   setConfirmation({
                     resource: 'products',
@@ -280,15 +297,15 @@ export default function ProductsPage() {
                   })
                 }
               >
-                <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Dar de baja
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
             {status === 'trashed' && canRestore && (
               <button
                 type="button"
-                className="btn-secondary"
+                className="btn-icon"
                 aria-label={`Restaurar ${product.name}`}
+                title="Restaurar"
                 onClick={() =>
                   setConfirmation({
                     resource: 'products',
@@ -298,8 +315,7 @@ export default function ProductsPage() {
                   })
                 }
               >
-                <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Restaurar
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -344,7 +360,7 @@ export default function ProductsPage() {
         key: 'actions',
         header: 'Acciones',
         cell: (supply) => (
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="table-actions">
             {status === 'active' && canManage.supplies && (
               <button
                 type="button"
@@ -359,8 +375,9 @@ export default function ProductsPage() {
             {status === 'active' && canDelete && (
               <button
                 type="button"
-                className="btn-secondary btn-secondary-danger"
+                className="btn-icon btn-icon-danger"
                 aria-label={`Dar de baja ${supply.name}`}
+                title="Dar de baja"
                 onClick={() =>
                   setConfirmation({
                     resource: 'supplies',
@@ -370,15 +387,15 @@ export default function ProductsPage() {
                   })
                 }
               >
-                <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Dar de baja
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
             {status === 'trashed' && canRestore && (
               <button
                 type="button"
-                className="btn-secondary"
+                className="btn-icon"
                 aria-label={`Restaurar ${supply.name}`}
+                title="Restaurar"
                 onClick={() =>
                   setConfirmation({
                     resource: 'supplies',
@@ -388,8 +405,7 @@ export default function ProductsPage() {
                   })
                 }
               >
-                <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Restaurar
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -431,7 +447,7 @@ export default function ProductsPage() {
         key: 'actions',
         header: 'Acciones',
         cell: (combo) => (
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="table-actions">
             {status === 'active' && canManage.combos && (
               <button
                 type="button"
@@ -446,8 +462,9 @@ export default function ProductsPage() {
             {status === 'active' && canDelete && (
               <button
                 type="button"
-                className="btn-secondary btn-secondary-danger"
+                className="btn-icon btn-icon-danger"
                 aria-label={`Dar de baja ${combo.name}`}
+                title="Dar de baja"
                 onClick={() =>
                   setConfirmation({
                     resource: 'combos',
@@ -457,15 +474,15 @@ export default function ProductsPage() {
                   })
                 }
               >
-                <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Dar de baja
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
             {status === 'trashed' && canRestore && (
               <button
                 type="button"
-                className="btn-secondary"
+                className="btn-icon"
                 aria-label={`Restaurar ${combo.name}`}
+                title="Restaurar"
                 onClick={() =>
                   setConfirmation({
                     resource: 'combos',
@@ -475,8 +492,7 @@ export default function ProductsPage() {
                   })
                 }
               >
-                <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Restaurar
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -527,11 +543,16 @@ export default function ProductsPage() {
     />
   );
 
+  const catalogError = asApiError(activeQuery.error);
   const errorState = (
     <EmptyState
       icon={AlertCircle}
       title="No pudimos cargar el catálogo"
-      description="Revisá la conexión con Toborochi y volvé a intentar."
+      description={
+        catalogError
+          ? `${catalogError.message} (código ${catalogError.status}). Revisá la conexión con Toborochi y volvé a intentar.`
+          : 'Revisá la conexión con Toborochi y volvé a intentar.'
+      }
       action={
         <button type="button" className="btn-secondary" onClick={() => void activeQuery.refetch()}>
           Reintentar
@@ -570,9 +591,9 @@ export default function ProductsPage() {
       )}
 
       <section className="patuju-card p-4 sm:p-5" aria-label="Filtros de catálogo">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-4">
           <div
-            className="inline-flex w-fit max-w-full flex-nowrap gap-1 overflow-x-auto rounded-xl bg-[#f3f3f3] p-1"
+            className="inline-flex w-fit max-w-full flex-nowrap gap-1 self-start overflow-x-auto rounded-xl bg-[#f3f3f3] p-1"
             role="tablist"
             aria-label="Secciones del catálogo"
           >
@@ -596,12 +617,12 @@ export default function ProductsPage() {
             ))}
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             {(canDelete || canRestore) && (
               <div className="flex gap-2" role="group" aria-label="Estado del catálogo">
                 <button
                   type="button"
-                  className={status === 'active' ? 'pill pill-green' : 'pill pill-neutral'}
+                  className={status === 'active' ? 'filter-toggle filter-toggle-active' : 'filter-toggle'}
                   aria-pressed={status === 'active'}
                   onClick={() => setStatus('active')}
                 >
@@ -609,7 +630,7 @@ export default function ProductsPage() {
                 </button>
                 <button
                   type="button"
-                  className={status === 'trashed' ? 'pill pill-green' : 'pill pill-neutral'}
+                  className={status === 'trashed' ? 'filter-toggle filter-toggle-active' : 'filter-toggle'}
                   aria-pressed={status === 'trashed'}
                   onClick={() => setStatus('trashed')}
                 >
@@ -676,7 +697,12 @@ export default function ProductsPage() {
           </div>
         )}
         {!activeQuery.isPending && !activeQuery.isError && meta && (
-          <Pagination meta={meta} onPageChange={setPage} />
+          <Pagination
+            meta={meta}
+            perPage={perPage}
+            onPageChange={setPage}
+            onPerPageChange={changePerPage}
+          />
         )}
       </section>
 

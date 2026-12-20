@@ -3,6 +3,7 @@ export type UserRole = 'admin' | 'owner' | 'assistant';
 export interface ClientPermissions {
   viewClients: boolean;
   createClients: boolean;
+  createPosClients: boolean;
   updateClients: boolean;
   deleteClients: boolean;
   restoreClients: boolean;
@@ -17,7 +18,16 @@ export interface CatalogPermissions {
   restoreCatalog: boolean;
 }
 
-export type AppPermissions = ClientPermissions & CatalogPermissions;
+export interface SalesPermissions {
+  viewSales: boolean;
+  createSales: boolean;
+  confirmSales: boolean;
+  discardSales: boolean;
+  cancelSales: boolean;
+  manageTakeawayFee: boolean;
+}
+
+export type AppPermissions = ClientPermissions & CatalogPermissions & SalesPermissions;
 
 export interface AuthUser {
   id: number;
@@ -50,6 +60,7 @@ export interface Client {
   email: string | null;
   phone: string | null;
   address: string | null;
+  pointsBalance?: number;
   createdAt: string | null;
   updatedAt: string | null;
   deletedAt: string | null;
@@ -72,14 +83,19 @@ export interface ProductVariant {
 }
 
 export type PointsMultiplierValue = '0.00' | '0.50' | '1.00';
+export type ProductCategory = 'batido' | 'te' | 'wafle' | 'otro';
 
 export interface Product {
   id: number;
   name: string;
   slug: string;
   description: string | null;
+  flavorColor: string | null;
+  category: ProductCategory;
+  categoryLabel: string;
   priceBs: number;
   pointsMultiplier: number;
+  maxFlavorsPerUnit: number;
   visibleOnWeb: boolean;
   isPromo: boolean;
   isFeatured: boolean;
@@ -97,8 +113,11 @@ export type ProductInput = {
   name: string;
   slug: string;
   description: string;
+  flavorColor: string;
+  category: ProductCategory;
   priceBs: number;
   pointsMultiplier: PointsMultiplierValue;
+  maxFlavorsPerUnit: 1 | 2 | 3;
   visibleOnWeb: boolean;
   isPromo: boolean;
   isFeatured: boolean;
@@ -203,6 +222,205 @@ export type ComboInput = {
   active: boolean;
   items: ComboItemInput[];
 };
+
+export type SaleStatus = 'pendiente' | 'confirmada' | 'descartada' | 'anulada';
+export type SaleItemType = 'producto' | 'combo';
+
+export interface PosClientInput {
+  fullName: string;
+  nick: string;
+  ci: string;
+  email: string;
+  phone: string;
+  address: string;
+}
+
+export type SaleClientSelection =
+  | { kind: 'existing'; clientId: number; label: string; pointsBalance?: number }
+  | { kind: 'new'; client: PosClientInput; label: string }
+  | { kind: 'named'; name: string; label: string }
+  | { kind: 'anonymous'; label: string };
+
+export type SaleDraftItem =
+  | {
+      key: string;
+      type: 'producto';
+      productId: number;
+      variantIds: number[];
+      quantity: number;
+      name: string;
+      unitPriceBs: number;
+    }
+  | {
+      key: string;
+      type: 'combo';
+      comboId: number;
+      optionIds: number[];
+      quantity: number;
+      name: string;
+      unitPriceBs: number;
+    };
+
+export interface SaleDraft {
+  client: SaleClientSelection;
+  isTakeaway: boolean;
+  items: SaleDraftItem[];
+}
+
+export interface SaleQuoteItem {
+  itemType: SaleItemType;
+  name: string;
+  quantity: number;
+  unitPriceBs: number;
+  pointsMultiplier: number;
+  lineTotalBs: number;
+  pointsEarned: number;
+  productId: number | null;
+  comboId: number | null;
+  variantIds: number[];
+  options: Array<{
+    optionId: number;
+    comboItemId: number;
+    productId: number;
+    productVariantId: number | null;
+    productName: string;
+    variantName: string | null;
+  }>;
+}
+
+export interface SaleQuoteConsumption {
+  supplyId: number;
+  supplyName: string;
+  quantityPortions: number;
+  availablePortions: number;
+  sufficient: boolean;
+}
+
+export interface SaleQuote {
+  items: SaleQuoteItem[];
+  consumption: SaleQuoteConsumption[];
+  subtotalBs: number;
+  takeawayFeeBs: number;
+  totalBs: number;
+  pointsEarned: number;
+}
+
+export interface SaleClientSnapshot {
+  id: number;
+  fullName: string;
+  nick: string;
+  ci: string | null;
+  pointsBalance: number;
+}
+
+export interface SaleItemFlavor {
+  id: number;
+  productVariantId: number;
+  variantName: string | null;
+}
+
+export interface SaleItemOption {
+  id: number;
+  comboItemOptionId: number;
+  comboItemId: number;
+  productId: number;
+  productVariantId: number | null;
+  productName: string | null;
+  variantName: string | null;
+}
+
+export interface SaleItem {
+  id: number;
+  itemType: SaleItemType;
+  nameSnapshot: string;
+  productId: number | null;
+  comboId: number | null;
+  quantity: number;
+  unitPriceBs: number;
+  pointsMultiplier: number;
+  lineTotalBs: number;
+  pointsEarned: number;
+  sortOrder: number;
+  flavors: SaleItemFlavor[];
+  options: SaleItemOption[];
+}
+
+export type PaymentMethod = 'qr' | 'efectivo';
+
+export interface SalePayment {
+  method: PaymentMethod;
+  methodLabel: string;
+  amountBs: number;
+}
+
+export interface SalePaymentInput {
+  qr: number;
+  efectivo: number;
+}
+
+export interface CashRegisterSession {
+  id: number;
+  businessDate: string | null;
+  mode: string;
+  status: 'abierta' | 'cerrada';
+  openingAmountBs: number;
+  expectedCashBs: number;
+  expectedQrBs: number;
+  expectedTotalBs: number;
+  countedCashBs: number | null;
+  differenceBs: number | null;
+  openedAt: string | null;
+  closedAt: string | null;
+  autoClosedAt: string | null;
+  notes: string | null;
+}
+
+export interface Sale {
+  id: number;
+  code: string;
+  clientId: number | null;
+  customerName: string | null;
+  client: SaleClientSnapshot | null;
+  sellerId: number;
+  sellerName: string | null;
+  cashRegisterSessionId: number | null;
+  status: SaleStatus;
+  statusLabel: string;
+  isTakeaway: boolean;
+  takeawayFeeBs: number;
+  subtotalBs: number;
+  totalBs: number;
+  paidTotalBs: number;
+  changeBs: number;
+  pointsEarned: number;
+  confirmedAt: string | null;
+  discardedAt: string | null;
+  canceledAt: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  items: SaleItem[];
+  payments: SalePayment[];
+}
+
+export type SaleListStatus = 'all' | SaleStatus;
+
+export interface SaleListParams {
+  q: string;
+  status: SaleListStatus;
+  dateFrom: string;
+  dateTo: string;
+  page: number;
+  perPage: number;
+}
+
+export interface SaleListResult {
+  data: Sale[];
+  meta: PaginationMeta;
+}
+
+export interface AppSettings {
+  takeawayFeeBs: string;
+}
 
 export interface Order {
   id: number;

@@ -179,10 +179,17 @@ it('allows propietario to update combos but forbids delete; admin can soft delet
 it('seeds the base catalog with published products and the configurable combo', function () {
     $this->seed(Database\Seeders\DatabaseSeeder::class);
 
-    $this->assertDatabaseHas('products', ['slug' => 'batido-nutricional', 'price_bs' => '30.00', 'visible_en_web' => 1]);
-    $this->assertDatabaseHas('products', ['slug' => 'te-chupapanza', 'price_bs' => '20.00', 'visible_en_web' => 1]);
-    $this->assertDatabaseHas('products', ['slug' => 'cr7-drive', 'price_bs' => '50.00']);
+    $this->assertDatabaseHas('products', ['slug' => 'batido-nutricional-banana', 'category' => 'batido', 'price_bs' => '30.00', 'visible_en_web' => 1]);
+    $this->assertDatabaseHas('products', ['slug' => 'batido-nutricional-frutilla', 'category' => 'batido']);
+    $this->assertDatabaseHas('products', ['slug' => 'batido-nutricional-chocolate', 'category' => 'batido']);
+    $this->assertDatabaseHas('products', ['slug' => 'batido-nutricional-clasico', 'category' => 'batido']);
+    $this->assertDatabaseHas('products', ['slug' => 'te-chupapanza-tradicional', 'category' => 'te', 'price_bs' => '20.00', 'visible_en_web' => 1]);
+    $this->assertDatabaseHas('products', ['slug' => 'te-chupapanza-mandarina', 'category' => 'te']);
+    $this->assertDatabaseHas('products', ['slug' => 'te-chupapanza-limon', 'category' => 'te']);
+    $this->assertDatabaseHas('products', ['slug' => 'te-chupapanza-naranja', 'category' => 'te']);
+    $this->assertDatabaseHas('products', ['slug' => 'cr7-drive', 'price_bs' => '50.00', 'category' => 'otro']);
+    $this->assertDatabaseHas('supplies', ['slug' => 'envase-batido-banana']);
+    $this->assertDatabaseHas('supplies', ['slug' => 'envase-te-limon']);
     $this->assertDatabaseHas('combos', ['slug' => 'combo-batido-chupapanza-wafle', 'price_bs' => '100.00']);
     $this->assertDatabaseHas('combo_items', ['label' => 'Té Chupapanza', 'quantity' => 1]);
-    $this->assertDatabaseHas('product_variants', ['name' => 'Vainilla']);
 });

@@ -43,6 +43,9 @@ class UpdateProductUsageRequest extends FormRequest
                 Rule::unique(ProductUsage::class, 'supply_id')
                     ->ignore($usageId)
                     ->where(fn ($query) => $query->where('product_id', $productId)->whereNull('deleted_at')),
+                Rule::unique(ProductUsage::class, 'supply_id')
+                    ->ignore($usageId)
+                    ->where(fn ($query) => $query->whereNull('deleted_at')),
             ],
             'quantity_portions' => ['required', 'numeric', 'min:0.01', 'max:999999.99'],
             'is_active' => ['boolean'],

@@ -12,6 +12,13 @@ export function formatBs(value: number | string): string {
     : 'Bs 0,00';
 }
 
+export function formatNumber(value: number | string, maxFractionDigits = 2): string {
+  const numeric = typeof value === 'string' ? Number.parseFloat(value) : value;
+  return Number.isFinite(numeric)
+    ? numeric.toLocaleString('es-BO', { maximumFractionDigits: maxFractionDigits })
+    : '0';
+}
+
 export function truncate(value: string, max = 42): string {
   return value.length > max ? `${value.slice(0, max - 1)}…` : value;
 }

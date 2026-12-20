@@ -5,6 +5,7 @@ import type {
   ComboInput,
   PaginationMeta,
   Product,
+  ProductCategory,
   ProductInput,
   ProductVariant,
   Supply,
@@ -24,8 +25,12 @@ type ApiProduct = {
   name: string;
   slug: string;
   description: string | null;
+  flavor_color?: string | null;
+  category?: ProductCategory | null;
+  category_label?: string | null;
   price_bs: string;
   points_multiplier: string;
+  max_flavors_per_unit?: number;
   visible_en_web: boolean;
   is_promo: boolean;
   is_featured: boolean;
@@ -115,14 +120,19 @@ function mapVariant(resource: ApiProductVariant): ProductVariant {
 
 function mapProduct(resource: ApiProduct): Product {
   const name = resource.name;
+  const category = resource.category ?? 'otro';
 
   return {
     id: resource.id,
     name,
     slug: resource.slug,
     description: resource.description,
+    flavorColor: resource.flavor_color ?? null,
+    category,
+    categoryLabel: resource.category_label ?? (category === 'batido' ? 'Batidos' : category === 'te' ? 'Tés' : category === 'wafle' ? 'Wafles' : 'Otros'),
     priceBs: Number(resource.price_bs),
     pointsMultiplier: Number(resource.points_multiplier),
+    maxFlavorsPerUnit: resource.max_flavors_per_unit ?? 1,
     visibleOnWeb: resource.visible_en_web,
     isPromo: resource.is_promo,
     isFeatured: resource.is_featured,
@@ -189,7 +199,7 @@ async function listCatalog<TResource, TModel>(
     q: params.q,
     status: params.status,
     page: String(params.page),
-    per_page: String(params.perPage ?? 15),
+    per_page: String(params.perPage ?? 10),
   });
 
   const { data, meta } = await apiRequest<TResource[]>(`/v1/${resource}?${query.toString()}`);
@@ -199,7 +209,7 @@ async function listCatalog<TResource, TModel>(
     data: data.map(mapper),
     meta: {
       currentPage: pagination.current_page ?? params.page,
-      perPage: pagination.per_page ?? params.perPage ?? 15,
+      perPage: pagination.per_page ?? params.perPage ?? 10,
       total: pagination.total ?? data.length,
       lastPage: pagination.last_page ?? 1,
     },
@@ -211,8 +221,11 @@ function toProductRequest(input: ProductInput): Record<string, unknown> {
     name: input.name.trim(),
     slug: input.slug.trim(),
     description: optionalText(input.description),
+    flavor_color: optionalText(input.flavorColor),
+    category: input.category,
     price_bs: input.priceBs,
     points_multiplier: input.pointsMultiplier,
+    max_flavors_per_unit: input.maxFlavorsPerUnit,
     visible_en_web: input.visibleOnWeb,
     is_promo: input.isPromo,
     is_featured: input.isFeatured,

@@ -2,19 +2,33 @@ import Field from '@/components/ui/Field';
 import PageHeader from '@/components/ui/PageHeader';
 import PatujuImage from '@/components/ui/PatujuImage';
 import { useAuth } from '@/context/AuthContext';
+import { useAppSettings } from '@/hooks/useSales';
+import { asApiError } from '@/lib/api';
 import { PatujuAssets } from '@/lib/assets';
-import { LogOut, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { formatBs } from '@/lib/utils';
+import { LogOut, Save, ShieldCheck } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 
 export default function SettingsPage() {
   const { user, permissions: authPermissions, logout } = useAuth();
+  const { settings, updateFee } = useAppSettings();
   const [signingOut, setSigningOut] = useState(false);
+  const [feeInput, setFeeInput] = useState('0.00');
+  const [feeError, setFeeError] = useState('');
+  const [feeNotice, setFeeNotice] = useState('');
   const apiUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
+
+  useEffect(() => {
+    if (settings.data?.takeawayFeeBs !== undefined) {
+      setFeeInput(settings.data.takeawayFeeBs);
+    }
+  }, [settings.data?.takeawayFeeBs]);
 
   if (!user) return null;
 
   const permissionRows = [
     { label: 'Gestionar clientes', allowed: authPermissions.createClients },
+    { label: 'Alta rápida de clientes en POS', allowed: authPermissions.createPosClients },
     { label: 'Dar de baja clientes', allowed: authPermissions.deleteClients },
     { label: 'Restaurar clientes', allowed: authPermissions.restoreClients },
     { label: 'Ver catálogo', allowed: authPermissions.viewCatalog },
@@ -23,15 +37,45 @@ export default function SettingsPage() {
     { label: 'Gestionar combos', allowed: authPermissions.manageCombos },
     { label: 'Dar de baja catálogo', allowed: authPermissions.deleteCatalog },
     { label: 'Restaurar catálogo', allowed: authPermissions.restoreCatalog },
+    { label: 'Ver ventas', allowed: authPermissions.viewSales },
+    { label: 'Registrar ventas', allowed: authPermissions.createSales },
+    { label: 'Confirmar ventas', allowed: authPermissions.confirmSales },
+    { label: 'Descartar borradores', allowed: authPermissions.discardSales },
+    { label: 'Anular ventas', allowed: authPermissions.cancelSales },
+    { label: 'Configurar tarifa de llevado', allowed: authPermissions.manageTakeawayFee },
     { label: 'Gestionar inventario', allowed: user.canManageInventory },
     { label: 'Ver costos de compras', allowed: user.canViewInventoryCosts },
   ];
+
+  const saveFee = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    setFeeError('');
+    setFeeNotice('');
+
+    const value = Number(feeInput);
+    if (!Number.isFinite(value) || value < 0 || value > 9999) {
+      setFeeError('Ingresá un monto entre 0 y 9999 Bs.');
+      return;
+    }
+
+    try {
+      await updateFee.mutateAsync(feeInput);
+      setFeeNotice('Tarifa de llevado actualizada en Toborochi.');
+    } catch (error) {
+      const apiError = asApiError(error);
+      setFeeError(
+        apiError?.errors?.takeaway_fee_bs?.[0] ??
+          apiError?.message ??
+          'No pudimos guardar la tarifa. Intentá nuevamente.',
+      );
+    }
+  };
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Configuración"
-        description="Perfil de la sesión activa y conexión con Toborochi"
+        description="Perfil de la sesión activa y parámetros del punto de venta"
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
@@ -101,6 +145,50 @@ export default function SettingsPage() {
           </p>
         </section>
       </div>
+
+      <section className="patuju-card p-5 sm:p-6" aria-labelledby="pos-settings-title">
+        <h2 id="pos-settings-title" className="text-base font-bold text-[#4D4D4D]">
+          Parámetros del punto de venta
+        </h2>
+        <p className="mt-1 text-sm text-[#7a7a7a]">
+          La tarifa global se aplica solo a ventas marcadas como «para llevar» y no genera puntos.
+        </p>
+
+        <form className="mt-5 grid gap-4 sm:grid-cols-[minmax(200px,240px)_auto] sm:items-end" onSubmit={(event) => void saveFee(event)}>
+          <Field
+            label="Tarifa de llevado (Bs)"
+            htmlFor="takeaway-fee"
+            hint="Una sola cifra para todas las ventas"
+            error={feeError}
+          >
+            <input
+              id="takeaway-fee"
+              className="field-control"
+              type="number"
+              min="0"
+              max="9999"
+              step="0.01"
+              inputMode="decimal"
+              value={feeInput}
+              onChange={(event) => setFeeInput(event.target.value)}
+              disabled={!authPermissions.manageTakeawayFee || settings.isFetching}
+              readOnly={!authPermissions.manageTakeawayFee}
+            />
+          </Field>
+          {authPermissions.manageTakeawayFee && (
+            <button type="submit" className="btn-primary" disabled={updateFee.isPending}>
+              <Save className="h-4 w-4" aria-hidden="true" />
+              {updateFee.isPending ? 'Guardando…' : 'Guardar tarifa'}
+            </button>
+          )}
+        </form>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#7a7a7a]" aria-live="polite">
+          <span className="pill pill-neutral">{formatBs(Number(feeInput))}</span>
+          {settings.isError && <span role="alert">No pudimos leer la tarifa desde Toborochi.</span>}
+          {feeNotice && <span className="text-[#4f8f1f]">{feeNotice}</span>}
+        </div>
+      </section>
 
       <section className="patuju-card p-5 sm:p-6" aria-labelledby="api-title">
         <h2 id="api-title" className="text-base font-bold text-[#4D4D4D]">

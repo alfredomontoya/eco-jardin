@@ -19,7 +19,7 @@ class ClientPolicy
 
     public function create(User $user): bool
     {
-        // El Asistente solo consulta clientes para el mostrador; no los modifica.
+        // El alta rápida desde el POS se autoriza con la gate `register-pos-client`.
         return $user->isAdministrador() || $user->isPropietario();
     }
 

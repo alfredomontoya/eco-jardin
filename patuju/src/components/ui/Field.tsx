@@ -21,7 +21,7 @@ export default function Field({ label, htmlFor, children, hint, error, required 
     : children;
 
   return (
-    <div>
+    <div className="field">
       <label className="field-label" htmlFor={htmlFor}>
         {label}
         {required && (
@@ -30,12 +30,12 @@ export default function Field({ label, htmlFor, children, hint, error, required 
           </span>
         )}
       </label>
+      {control}
       {hint && (
-        <p id={hintId} className="mb-1.5 text-xs text-[#7a7a7a]">
+        <p id={hintId} className="field-hint">
           {hint}
         </p>
       )}
-      {control}
       {error && (
         <p id={errorId} className="field-error" role="alert">
           {error}

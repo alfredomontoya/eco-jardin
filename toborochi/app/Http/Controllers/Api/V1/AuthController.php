@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Resources\AuthUserResource;
+use App\Models\AppSetting;
 use App\Models\Client;
 use App\Models\Combo;
 use App\Models\Product;
+use App\Models\Sale;
 use App\Models\Supply;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -53,6 +55,8 @@ final class AuthController extends Controller
         $product = new Product;
         $supply = new Supply;
         $combo = new Combo;
+        $sale = new Sale;
+        $setting = new AppSetting;
 
         return response()->json([
             'data' => [
@@ -60,6 +64,7 @@ final class AuthController extends Controller
                 'permissions' => [
                     'viewClients' => Gate::forUser($user)->allows('viewAny', $client),
                     'createClients' => Gate::forUser($user)->allows('create', $client),
+                    'createPosClients' => Gate::forUser($user)->allows('register-pos-client'),
                     'updateClients' => Gate::forUser($user)->allows('update', $client),
                     'deleteClients' => Gate::forUser($user)->allows('delete', $client),
                     'restoreClients' => Gate::forUser($user)->allows('restore', $client),
@@ -69,6 +74,12 @@ final class AuthController extends Controller
                     'manageCombos' => Gate::forUser($user)->allows('create', $combo),
                     'deleteCatalog' => Gate::forUser($user)->allows('delete', $product),
                     'restoreCatalog' => Gate::forUser($user)->allows('restore', $product),
+                    'viewSales' => Gate::forUser($user)->allows('viewAny', $sale),
+                    'createSales' => Gate::forUser($user)->allows('create', $sale),
+                    'confirmSales' => Gate::forUser($user)->allows('confirm-sales'),
+                    'discardSales' => Gate::forUser($user)->allows('discard-sales'),
+                    'cancelSales' => Gate::forUser($user)->allows('cancel-sales'),
+                    'manageTakeawayFee' => Gate::forUser($user)->allows('update', $setting),
                 ],
             ],
         ]);

@@ -1,7 +1,7 @@
 import Field from '@/components/ui/Field';
 import { firstValidationError, type ValidationErrors } from '@/lib/api';
-import { pointsMultiplierOptions, slugify } from '@/lib/catalogOptions';
-import type { PointsMultiplierValue, Product, ProductInput, ProductVariantInput } from '@/types';
+import { pointsMultiplierOptions, productCategoryOptions, slugify } from '@/lib/catalogOptions';
+import type { PointsMultiplierValue, Product, ProductCategory, ProductInput, ProductVariantInput } from '@/types';
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 
@@ -22,8 +22,11 @@ function emptyForm(): ProductInput {
     name: '',
     slug: '',
     description: '',
+    flavorColor: '',
+    category: 'otro',
     priceBs: 0,
     pointsMultiplier: '1.00',
+    maxFlavorsPerUnit: 1,
     visibleOnWeb: false,
     isPromo: false,
     isFeatured: false,
@@ -39,8 +42,14 @@ function formFromProduct(product: Product | null): ProductInput {
     name: product.name,
     slug: product.slug,
     description: product.description ?? '',
+    flavorColor: product.flavorColor ?? '',
+    category: product.category ?? 'otro',
     priceBs: product.priceBs,
     pointsMultiplier: product.pointsMultiplier.toFixed(2) as PointsMultiplierValue,
+    maxFlavorsPerUnit:
+      product.maxFlavorsPerUnit === 2 || product.maxFlavorsPerUnit === 3
+        ? product.maxFlavorsPerUnit
+        : 1,
     visibleOnWeb: product.visibleOnWeb,
     isPromo: product.isPromo,
     isFeatured: product.isFeatured,
@@ -166,6 +175,54 @@ export default function ProductFormDialog({
             </Field>
           </div>
 
+          <Field label="Categoría" htmlFor={`${baseId}-category`} required error={firstValidationError(errors, 'category')}>
+            <select
+              id={`${baseId}-category`}
+              className="field-control"
+              value={form.category}
+              onChange={(event) => setField('category', event.target.value as ProductCategory)}
+              required
+            >
+              {productCategoryOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          <Field
+            label="Color del sabor"
+            htmlFor={`${baseId}-flavor-color`}
+            hint="Opcional. Identifica el sabor (ej. limón, chocolate)."
+            error={firstValidationError(errors, 'flavor_color')}
+          >
+            <div className="flex items-center gap-2">
+              <input
+                id={`${baseId}-flavor-color`}
+                className="h-11 w-14 shrink-0 cursor-pointer rounded-lg border border-[#DDDDDD] bg-white p-1"
+                type="color"
+                value={/^#[0-9A-Fa-f]{6}$/.test(form.flavorColor) ? form.flavorColor : '#7AC143'}
+                onChange={(event) => setField('flavorColor', event.target.value.toUpperCase())}
+                aria-label="Elegir color del sabor"
+              />
+              <input
+                className="field-control"
+                value={form.flavorColor}
+                onChange={(event) => setField('flavorColor', event.target.value.toUpperCase())}
+                placeholder="#A3D977"
+                maxLength={7}
+                inputMode="text"
+                autoComplete="off"
+              />
+              {form.flavorColor && (
+                <button type="button" className="btn-secondary shrink-0" onClick={() => setField('flavorColor', '')}>
+                  Quitar
+                </button>
+              )}
+            </div>
+          </Field>
+
           <Field label="Precio (Bs)" htmlFor={`${baseId}-price`} required error={firstValidationError(errors, 'price_bs')}>
             <input
               id={`${baseId}-price`}
@@ -200,6 +257,28 @@ export default function ProductFormDialog({
                   {option.label}
                 </option>
               ))}
+            </select>
+          </Field>
+
+          <Field
+            label="Sabores por unidad"
+            htmlFor={`${baseId}-max-flavors`}
+            hint="Cantidad máxima de sabores que se pueden combinar en una unidad"
+            required
+            error={firstValidationError(errors, 'max_flavors_per_unit')}
+          >
+            <select
+              id={`${baseId}-max-flavors`}
+              className="field-control"
+              value={form.maxFlavorsPerUnit}
+              onChange={(event) =>
+                setField('maxFlavorsPerUnit', Number(event.target.value) as 1 | 2 | 3)
+              }
+              required
+            >
+              <option value={1}>1 sabor</option>
+              <option value={2}>Hasta 2 sabores</option>
+              <option value={3}>Hasta 3 sabores</option>
             </select>
           </Field>
 

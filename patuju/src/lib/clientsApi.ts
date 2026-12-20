@@ -9,6 +9,7 @@ type ApiClient = {
   email: string | null;
   telefono: string | null;
   direccion: string | null;
+  points_balance?: string;
   created_at: string | null;
   updated_at: string | null;
   deleted_at: string | null;
@@ -25,6 +26,7 @@ export type ClientListParams = {
   q: string;
   status: 'active' | 'trashed';
   page: number;
+  perPage?: number;
 };
 
 export type ClientListResult = {
@@ -50,6 +52,9 @@ function mapClient(resource: ApiClient): Client {
     email: resource.email,
     phone: resource.telefono,
     address: resource.direccion,
+    ...(resource.points_balance === undefined
+      ? {}
+      : { pointsBalance: Number(resource.points_balance) }),
     createdAt: resource.created_at,
     updatedAt: resource.updated_at,
     deletedAt: resource.deleted_at,
@@ -77,6 +82,7 @@ export async function listClients(params: ClientListParams): Promise<ClientListR
     q: params.q,
     status: params.status,
     page: String(params.page),
+    per_page: String(params.perPage ?? 10),
   });
 
   const { data, meta } = await apiRequest<ApiClient[]>(`/v1/clients?${query.toString()}`);
@@ -86,7 +92,7 @@ export async function listClients(params: ClientListParams): Promise<ClientListR
     data: data.map(mapClient),
     meta: {
       currentPage: pagination.current_page ?? params.page,
-      perPage: pagination.per_page ?? 15,
+      perPage: pagination.per_page ?? params.perPage ?? 10,
       total: pagination.total ?? data.length,
       lastPage: pagination.last_page ?? 1,
     },

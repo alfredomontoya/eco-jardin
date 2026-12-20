@@ -19,6 +19,7 @@ class ClientFactory extends Factory
             'email' => fake()->optional()->safeEmail(),
             'telefono' => fake()->optional()->numerify('7#######'),
             'direccion' => fake()->optional()->address(),
+            'points_balance' => 0,
         ];
     }
 
