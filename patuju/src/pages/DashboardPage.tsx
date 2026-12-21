@@ -13,10 +13,18 @@ import { AlertCircle, BarChart3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 
+function todayIso(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export default function DashboardPage() {
   const { permissions } = useAuth();
   const canView = permissions.viewGlobalReports;
-  const summary = useDashboardSummary(undefined, canView);
+  const summary = useDashboardSummary({ date: todayIso() }, canView);
 
   const dateLabel = new Intl.DateTimeFormat('es-BO', { dateStyle: 'long' }).format(new Date());
 

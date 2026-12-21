@@ -428,6 +428,8 @@ export interface AppSettings {
 
 export interface DashboardSummary {
   date: string;
+  dateFrom: string;
+  dateTo: string;
   salesToday: {
     totalBs: number;
     transactions: number;
@@ -473,5 +475,6 @@ export interface ApiResult<T> {
   data: T;
   meta?: Record<string, unknown>;
 }
+
 
 

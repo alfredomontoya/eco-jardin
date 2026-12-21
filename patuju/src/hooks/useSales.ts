@@ -112,10 +112,14 @@ export function useAppSettings() {
   return { settings, updateFee };
 }
 
-export function useDashboardSummary(date?: string, enabled = true) {
+export function useDashboardSummary(params?: { date?: string; dateFrom?: string; dateTo?: string }, enabled = true) {
+  const key = params?.dateFrom || params?.dateTo
+    ? `${params?.dateFrom ?? ''}_${params?.dateTo ?? ''}`
+    : (params?.date ?? 'today');
+
   return useQuery({
-    queryKey: ['dashboard', 'summary', date ?? 'today'],
-    queryFn: () => getDashboardSummary(date),
+    queryKey: ['dashboard', 'summary', key],
+    queryFn: () => getDashboardSummary(params),
     enabled,
     staleTime: 30_000,
   });

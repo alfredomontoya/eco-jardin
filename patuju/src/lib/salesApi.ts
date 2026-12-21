@@ -509,6 +509,8 @@ export async function updateTakeawayFee(value: string): Promise<AppSettings> {
 
 type ApiDashboardSummary = {
   date: string;
+  date_from?: string;
+  date_to?: string;
   sales_today: { total_bs: string | number; transactions: number; points_earned: string | number };
   sales_by_hour: Array<{ hour: string; label: string; total_bs: string | number; transactions: number }>;
   sales_by_seller: Array<{ seller_id: number; seller_name: string; total_bs: string | number; transactions: number }>;
@@ -516,12 +518,18 @@ type ApiDashboardSummary = {
   low_stock: Array<{ id: number; name: string; stock_portions: string | number; min_stock_portions: string | number; is_exhausted: boolean }>;
 };
 
-export async function getDashboardSummary(date?: string): Promise<DashboardSummary> {
-  const query = date ? `?date=${encodeURIComponent(date)}` : '';
-  const { data } = await apiRequest<ApiDashboardSummary>(`/v1/dashboard/summary${query}`);
+export async function getDashboardSummary(params?: { date?: string; dateFrom?: string; dateTo?: string }): Promise<DashboardSummary> {
+  const query = new URLSearchParams();
+  if (params?.date) query.set('date', params.date);
+  if (params?.dateFrom) query.set('date_from', params.dateFrom);
+  if (params?.dateTo) query.set('date_to', params.dateTo);
+  const qs = query.toString();
+  const { data } = await apiRequest<ApiDashboardSummary>(`/v1/dashboard/summary${qs ? `?${qs}` : ''}`);
 
   return {
     date: data.date,
+    dateFrom: data.date_from ?? data.date,
+    dateTo: data.date_to ?? data.date,
     salesToday: {
       totalBs: toNumber(data.sales_today.total_bs),
       transactions: Number(data.sales_today.transactions ?? 0),

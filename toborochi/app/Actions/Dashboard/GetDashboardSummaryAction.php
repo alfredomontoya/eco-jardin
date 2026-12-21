@@ -13,11 +13,37 @@ final class GetDashboardSummaryAction
     /**
      * @return array<string, mixed>
      */
-    public function execute(?string $date = null): array
+    public function execute(?string $date = null, ?string $dateFrom = null, ?string $dateTo = null): array
     {
-        $day = $date ? Carbon::parse($date, config('app.timezone'))->startOfDay() : Carbon::today(config('app.timezone'));
-        $start = $day->copy()->startOfDay();
-        $end = $day->copy()->endOfDay();
+        $tz = config('app.timezone');
+        $from = $dateFrom ? Carbon::parse($dateFrom, $tz)->startOfDay() : null;
+        $to = $dateTo ? Carbon::parse($dateTo, $tz)->endOfDay() : null;
+
+        if ($date && ! $from && ! $to) {
+            $from = Carbon::parse($date, $tz)->startOfDay();
+            $to = Carbon::parse($date, $tz)->endOfDay();
+        }
+
+        if (! $from && ! $to) {
+            $from = Carbon::today($tz)->startOfDay();
+            $to = Carbon::today($tz)->endOfDay();
+        }
+
+        if ($from && ! $to) {
+            $to = $from->copy()->endOfDay();
+        }
+
+        if (! $from && $to) {
+            $from = $to->copy()->startOfDay();
+        }
+
+        if ($from->gt($to)) {
+            [$from, $to] = [$to->copy()->startOfDay(), $from->copy()->endOfDay()];
+        }
+
+        $start = $from->copy();
+        $end = $to->copy();
+        $day = $start->copy()->startOfDay();
 
         $confirmed = Sale::query()
             ->where('status', SaleStatus::Confirmada)
@@ -38,6 +64,8 @@ final class GetDashboardSummaryAction
 
         return [
             'date' => $day->toDateString(),
+            'date_from' => $start->toDateString(),
+            'date_to' => $end->toDateString(),
             'sales_today' => [
                 'total_bs' => $this->money($totalBs),
                 'transactions' => $transactions,

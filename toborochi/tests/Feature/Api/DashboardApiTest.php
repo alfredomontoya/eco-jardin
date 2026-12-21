@@ -93,3 +93,41 @@ it('aggregates confirmed sales for the selected day and lists low stock supplies
     expect(collect($data['sales_by_product'])->firstWhere('name', 'Batido Vainilla')['quantity'] ?? null)->toBe(2);
     expect($data['low_stock'][0]['name'] ?? null)->toBe('Batido Vainilla');
 });
+
+it('aggregates confirmed sales for a date range', function (): void {
+    $owner = User::factory()->propietario()->create();
+    $seller = User::factory()->asistente()->create(['name' => 'Ana']);
+
+    $day1 = Carbon::parse('2026-12-20 10:00:00', config('app.timezone'));
+    $day2 = Carbon::parse('2026-12-21 11:00:00', config('app.timezone'));
+
+    $sale1 = Sale::factory()->create([
+        'user_id' => $seller->id,
+        'status' => SaleStatus::Confirmada,
+        'total_bs' => 30.00,
+        'points_earned' => 30.00,
+        'confirmed_at' => $day1,
+        'created_at' => $day1,
+    ]);
+    SaleItem::factory()->create(['sale_id' => $sale1->id, 'name_snapshot' => 'Té', 'quantity' => 1, 'line_total_bs' => 30.00, 'sort_order' => 0]);
+
+    $sale2 = Sale::factory()->create([
+        'user_id' => $seller->id,
+        'status' => SaleStatus::Confirmada,
+        'total_bs' => 20.00,
+        'points_earned' => 20.00,
+        'confirmed_at' => $day2,
+        'created_at' => $day2,
+    ]);
+    SaleItem::factory()->create(['sale_id' => $sale2->id, 'name_snapshot' => 'Té', 'quantity' => 1, 'line_total_bs' => 20.00, 'sort_order' => 0]);
+
+    $response = $this->actingAs($owner)
+        ->getJson('/api/v1/dashboard/summary?date_from=2026-12-20&date_to=2026-12-21')
+        ->assertOk();
+
+    $data = $response->json('data');
+    expect($data['date_from'])->toBe('2026-12-20');
+    expect($data['date_to'])->toBe('2026-12-21');
+    expect($data['sales_today']['total_bs'])->toBe('50.00');
+    expect($data['sales_today']['transactions'])->toBe(2);
+});
