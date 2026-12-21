@@ -279,7 +279,9 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
 
   const errorMessages = Object.values(errors).flat();
   const canDiscard = editingSale?.status === 'pendiente' && permissions.discardSales && (user?.role !== 'assistant' || editingSale.sellerId === user.id);
-  const quoteErrorMessage = quote.isError ? (asApiError(quote.error)?.message ?? 'No pudimos cotizar la venta.') : null;
+  const quoteError = asApiError(quote.error);
+  const quoteErrorMessage = quote.isError ? (quoteError?.message ?? 'No pudimos cotizar la venta.') : null;
+  const sessionProblem = quoteError?.status === 401 || quoteError?.status === 419 || /sesión|csrf|unauthenticated/i.test(notice?.message ?? '');
 
   return (
     <section className="patuju-card p-5 sm:p-6" aria-labelledby="pos-title">
@@ -464,8 +466,18 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
                   </div>
                 )}
 
-                {quoteErrorMessage && !quoteData && <p className="mt-3 text-xs text-[#8c3535]" role="alert">{quoteErrorMessage}</p>}
-                {notice && <p className={`mt-3 rounded-xl border border-[#DDDDDD] bg-[#fafaf8] p-3 text-xs ${notice.kind === 'success' ? 'text-[#4f8f1f]' : 'text-[#8c3535]'}`} role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.message}</p>}
+                {quoteErrorMessage && !quoteData && (
+                  <div className="mt-3 rounded-xl border border-[#DDDDDD] bg-[#fafaf8] p-3 text-xs text-[#8c3535]" role="alert">
+                    <p>{quoteErrorMessage}</p>
+                    {sessionProblem && <button type="button" className="btn-secondary mt-2" onClick={clearSession}>Iniciar sesión</button>}
+                  </div>
+                )}
+                {notice && (
+                  <div className={`mt-3 rounded-xl border border-[#DDDDDD] bg-[#fafaf8] p-3 text-xs ${notice.kind === 'success' ? 'text-[#4f8f1f]' : 'text-[#8c3535]'}`} role={notice.kind === 'error' ? 'alert' : 'status'}>
+                    <p>{notice.message}</p>
+                    {notice.kind === 'error' && sessionProblem && <button type="button" className="btn-secondary mt-2" onClick={clearSession}>Iniciar sesión</button>}
+                  </div>
+                )}
 
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   <button type="button" className="btn-secondary" disabled={!canSubmit} onClick={() => void persistDraft()}><Save className="h-4 w-4" aria-hidden="true" />Guardar pendiente</button>
