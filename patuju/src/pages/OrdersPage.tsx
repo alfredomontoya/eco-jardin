@@ -1,5 +1,6 @@
 import PosBuilder from '@/components/sales/PosBuilder';
 import SalesHistoryTable from '@/components/sales/SalesHistoryTable';
+import SaleReceiptDialog from '@/components/sales/SaleReceiptDialog';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import EmptyState from '@/components/ui/EmptyState';
 import Field from '@/components/ui/Field';
@@ -39,6 +40,7 @@ export default function OrdersPage() {
   const [perPage, setPerPage] = useState(15);
   const [editingSale, setEditingSale] = useState<Sale | null>(null);
   const [confirmSaleId, setConfirmSaleId] = useState<number | null>(null);
+  const [receiptSale, setReceiptSale] = useState<Sale | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
 
@@ -240,6 +242,7 @@ export default function OrdersPage() {
             onConfirm={(sale) => { setNotice(null); setConfirmSaleId(sale.id); setEditingSale(sale); }}
             onDiscard={(sale) => setConfirmation({ kind: 'discard', sale })}
             onCancel={(sale) => setConfirmation({ kind: 'cancel', sale })}
+            onReceipt={(sale) => setReceiptSale(sale)}
           />
         )}
 
@@ -260,6 +263,8 @@ export default function OrdersPage() {
         onConfirm={() => void handleConfirmation()}
         onCancel={() => setConfirmation(null)}
       />
+
+      <SaleReceiptDialog sale={receiptSale} onClose={() => setReceiptSale(null)} />
     </div>
   );
 }

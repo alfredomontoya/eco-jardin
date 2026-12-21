@@ -3,7 +3,7 @@ import DataTable, { type DataTableColumn } from '@/components/ui/DataTable';
 import { saleClientLabel } from '@/lib/salesApi';
 import { formatBs, formatNumber } from '@/lib/utils';
 import type { Sale, SaleStatus } from '@/types';
-import { Ban, Check, Pencil, RotateCcw } from 'lucide-react';
+import { Ban, Check, Pencil, ReceiptText, RotateCcw } from 'lucide-react';
 import { useMemo } from 'react';
 
 type Props = {
@@ -16,6 +16,7 @@ type Props = {
   onConfirm: (sale: Sale) => void;
   onDiscard: (sale: Sale) => void;
   onCancel: (sale: Sale) => void;
+  onReceipt: (sale: Sale) => void;
 };
 
 const statusVariant: Record<SaleStatus, Variant> = {
@@ -32,7 +33,7 @@ function formatDate(value: string | null): string {
   return date.toLocaleString('es-BO', { dateStyle: 'short', timeStyle: 'short' });
 }
 
-export default function SalesHistoryTable({ sales, canEdit, canConfirm, canDiscard, canCancel, onEdit, onConfirm, onDiscard, onCancel }: Props) {
+export default function SalesHistoryTable({ sales, canEdit, canConfirm, canDiscard, canCancel, onEdit, onConfirm, onDiscard, onCancel, onReceipt }: Props) {
   const columns = useMemo<DataTableColumn<Sale>[]>(
     () => [
       { key: 'code', header: 'Venta', cell: (sale) => <span className="font-semibold">{sale.code}</span> },
@@ -71,6 +72,11 @@ export default function SalesHistoryTable({ sales, canEdit, canConfirm, canDisca
                 <Ban className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
+            {sale.status === 'confirmada' && (
+              <button type="button" className="btn-icon" aria-label={`Ver comprobante ${sale.code}`} title="Ver comprobante" onClick={() => onReceipt(sale)}>
+                <ReceiptText className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
             {sale.status === 'confirmada' && canCancel && (
               <button type="button" className="btn-icon btn-icon-danger" aria-label={`Anular venta ${sale.code}`} title="Anular venta" onClick={() => onCancel(sale)}>
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
@@ -80,7 +86,7 @@ export default function SalesHistoryTable({ sales, canEdit, canConfirm, canDisca
         ),
       },
     ],
-    [canCancel, canConfirm, canDiscard, canEdit, onCancel, onConfirm, onDiscard, onEdit],
+    [canCancel, canConfirm, canDiscard, canEdit, onCancel, onConfirm, onDiscard, onEdit, onReceipt],
   );
 
   return <DataTable caption="Historial de ventas registradas en Toborochi" columns={columns} rows={sales} rowKey={(sale) => sale.id} />;
