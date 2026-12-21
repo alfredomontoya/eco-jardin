@@ -5,6 +5,7 @@ import Field from '@/components/ui/Field';
 import ClientPicker from '@/components/sales/ClientPicker';
 import ConfirmSaleDialog from '@/components/sales/ConfirmSaleDialog';
 import SaleItemDialog, { type NewSaleItem } from '@/components/sales/SaleItemDialog';
+import SaleReceiptDialog from '@/components/sales/SaleReceiptDialog';
 import { useAuth } from '@/context/AuthContext';
 import { useSaleQuote, useSalesActions } from '@/hooks/useSales';
 import { asApiError, firstValidationError, type ValidationErrors } from '@/lib/api';
@@ -92,6 +93,7 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [saleToConfirm, setSaleToConfirm] = useState<Sale | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
+  const [receiptSale, setReceiptSale] = useState<Sale | null>(null);
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [notice, setNotice] = useState<Notice | null>(null);
   const [discardOpen, setDiscardOpen] = useState(false);
@@ -257,6 +259,7 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
       setConfirmOpen(false);
       setSaleToConfirm(null);
       clearDraft();
+      setReceiptSale(confirmed);
       setNotice({ kind: 'success', message: `Venta ${confirmed.code} confirmada. Stock${confirmed.clientId ? ', puntos' : ''} y caja actualizados.` });
     } catch (error) {
       const apiError = asApiError(error);
@@ -517,6 +520,8 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
       />
 
       <ConfirmDialog open={discardOpen} title="Descartar borrador" description={`El borrador ${editingSale?.code ?? ''} quedará descartado. No afecta stock ni puntos.`} confirmLabel="Descartar" danger onConfirm={() => { setDiscardOpen(false); void discard(); }} onCancel={() => setDiscardOpen(false)} />
+
+      <SaleReceiptDialog sale={receiptSale} onClose={() => setReceiptSale(null)} />
     </section>
   );
 }
