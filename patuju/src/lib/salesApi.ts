@@ -401,14 +401,13 @@ export function toClientOption(client: Client): SaleClientSelection {
 }
 
 export async function listSales(params: SaleListParams): Promise<SaleListResult> {
-  const query = new URLSearchParams({
-    q: params.q,
-    status: params.status,
-    date_from: params.dateFrom,
-    date_to: params.dateTo,
-    page: String(params.page),
-    per_page: String(params.perPage),
-  });
+  const query = new URLSearchParams();
+  if (params.q.trim() !== '') query.set('q', params.q.trim());
+  if (params.status !== 'all') query.set('status', params.status);
+  if (params.dateFrom) query.set('date_from', params.dateFrom);
+  if (params.dateTo) query.set('date_to', params.dateTo);
+  query.set('page', String(params.page));
+  query.set('per_page', String(params.perPage));
 
   const { data, meta } = await apiRequest<ApiSale[]>(`/v1/sales?${query.toString()}`);
   const pagination = (meta?.pagination ?? {}) as ApiPagination;

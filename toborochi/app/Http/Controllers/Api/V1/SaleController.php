@@ -39,6 +39,9 @@ final class SaleController extends Controller
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
             'status' => ['nullable', 'string', 'max:20'],
             'search' => ['nullable', 'string', 'max:120'],
+            'q' => ['nullable', 'string', 'max:120'],
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:date_from'],
             'sort' => ['nullable', 'string', 'max:30'],
             'direction' => ['nullable', 'in:asc,desc'],
         ]);
@@ -46,18 +49,28 @@ final class SaleController extends Controller
         $perPage = (int) ($validated['per_page'] ?? 10);
         $sort = in_array($validated['sort'] ?? null, self::SORTABLE, true) ? $validated['sort'] : 'created_at';
         $direction = $validated['direction'] ?? 'desc';
+        $search = trim((string) ($validated['search'] ?? $validated['q'] ?? ''));
+        $status = $validated['status'] ?? null;
+        if ($status === 'all' || $status === '') {
+            $status = null;
+        }
 
         $sales = Sale::query()
             ->with(['client', 'seller'])
             ->withCount('items')
-            ->when($validated['status'] ?? null, fn ($q, string $status) => $q->where('status', $status))
-            ->when($validated['search'] ?? null, function ($q, string $search): void {
+            ->when($status, fn ($q, string $status) => $q->where('status', $status))
+            ->when($search !== '', function ($q) use ($search): void {
                 $q->where(function ($inner) use ($search): void {
                     $inner->where('code', 'like', "%{$search}%")
                         ->orWhere('customer_name', 'like', "%{$search}%")
-                        ->orWhereHas('client', fn ($clientQuery) => $clientQuery->where('nick', 'like', "%{$search}%"));
+                        ->orWhereHas('client', fn ($clientQuery) => $clientQuery
+                            ->where('nick', 'like', "%{$search}%")
+                            ->orWhere('nombre_completo', 'like', "%{$search}%")
+                            ->orWhere('ci', 'like', "%{$search}%"));
                 });
             })
+            ->when($validated['date_from'] ?? null, fn ($q, string $date) => $q->whereDate('created_at', '>=', $date))
+            ->when($validated['date_to'] ?? null, fn ($q, string $date) => $q->whereDate('created_at', '<=', $date))
             ->orderBy($sort, $direction)
             ->paginate($perPage)
             ->withQueryString();
@@ -148,6 +161,7 @@ final class SaleController extends Controller
         return AppSetting::getDecimal(AppSetting::TAKEAWAY_FEE, '0.00');
     }
 }
+
 
 
 
