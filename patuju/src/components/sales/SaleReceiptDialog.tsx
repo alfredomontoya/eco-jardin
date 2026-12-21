@@ -37,9 +37,9 @@ export default function SaleReceiptDialog({ sale, onClose }: Props) {
   }, [open]);
 
   return (
-    <dialog ref={dialogRef} aria-labelledby={titleId} onClose={onClose}>
+    <dialog ref={dialogRef} aria-labelledby={titleId} onClose={onClose} className="receipt-dialog">
       <div className="dialog-form p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start justify-between gap-3 print:hidden">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#67BC2A]">Venta confirmada</p>
             <h2 id={titleId} className="mt-1 text-lg font-bold text-[#4D4D4D]">
@@ -50,67 +50,73 @@ export default function SaleReceiptDialog({ sale, onClose }: Props) {
         </div>
 
         {sale && (
-          <div className="dialog-scroll mt-5 space-y-4 pr-1">
-            <div className="rounded-xl border border-[#DDDDDD] bg-[#fafaf8] p-4 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-[#7a7a7a]">Cliente</span>
-                <span className="font-medium text-[#4D4D4D]">{clientLabel(sale)}</span>
+          <div className="dialog-scroll mt-5 pr-1">
+            <div className="receipt-print mx-auto rounded-xl border border-[#DDDDDD] bg-white p-4 text-sm text-[#4D4D4D]">
+              <div className="receipt-ticket-header border-b border-dashed border-[#CCCCCC] pb-3 text-center">
+                <p className="text-base font-bold tracking-wide">Eco Jardín</p>
+                <p className="text-[11px] text-[#6f6f6f]">Club de Nutrición Herbalife</p>
+                <p className="mt-2 text-xs font-semibold">COMPROBANTE DE VENTA</p>
+                <p className="text-sm font-bold">{sale.code}</p>
+                <p className="mt-1 text-[11px] text-[#6f6f6f]">{formatDateTime(sale.confirmedAt ?? sale.createdAt)}</p>
               </div>
-              <div className="mt-2 flex items-center justify-between gap-3">
-                <span className="text-[#7a7a7a]">Vendedor</span>
-                <span className="font-medium text-[#4D4D4D]">{sale.sellerName ?? '-'}</span>
+
+              <div className="mt-3 space-y-1 text-xs">
+                <div className="flex justify-between gap-3"><span className="text-[#6f6f6f]">Cliente</span><span className="text-right font-medium">{clientLabel(sale)}</span></div>
+                <div className="flex justify-between gap-3"><span className="text-[#6f6f6f]">Vendedor</span><span className="text-right font-medium">{sale.sellerName ?? '-'}</span></div>
+                <div className="flex justify-between gap-3"><span className="text-[#6f6f6f]">Modalidad</span><span className="text-right font-medium">{sale.isTakeaway ? 'Para llevar' : 'En local'}</span></div>
               </div>
-              {sale.isTakeaway && (
-                <div className="mt-2 flex items-center justify-between gap-3">
-                  <span className="text-[#7a7a7a]">Modalidad</span>
-                  <span className="font-medium text-[#4D4D4D]">Para llevar</span>
-                </div>
-              )}
-            </div>
 
-            <div>
-              <h3 className="text-sm font-bold text-[#4D4D4D]">Detalle</h3>
-              <ul className="mt-2 divide-y divide-[#EEEEEE] rounded-xl border border-[#DDDDDD]">
-                {sale.items.map((item) => {
-                  const flavors = item.flavors.map((f) => f.variantName).filter(Boolean).join(' + ');
-                  const options = item.options
-                    .map((o) => [o.productName, o.variantName].filter(Boolean).join(' · '))
-                    .filter(Boolean)
-                    .join(' / ');
-                  const detail = flavors || options;
-                  return (
-                    <li key={item.id} className="flex items-start justify-between gap-3 px-3 py-3 text-sm">
-                      <div className="min-w-0">
-                        <p className="font-medium text-[#4D4D4D]">{item.quantity} x {item.nameSnapshot}</p>
-                        {detail && <p className="mt-0.5 text-xs text-[#7a7a7a]">{detail}</p>}
-                      </div>
-                      <span className="shrink-0 font-semibold text-[#4D4D4D]">{formatBs(item.lineTotalBs)}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            <dl className="grid gap-2 rounded-xl border border-[#DDDDDD] bg-[#fafaf8] p-4 text-sm">
-              <div className="flex items-center justify-between gap-3"><dt className="text-[#7a7a7a]">Subtotal</dt><dd className="font-semibold">{formatBs(sale.subtotalBs)}</dd></div>
-              {sale.takeawayFeeBs > 0 && <div className="flex items-center justify-between gap-3"><dt className="text-[#7a7a7a]">Tarifa de llevado</dt><dd className="font-semibold">{formatBs(sale.takeawayFeeBs)}</dd></div>}
-              <div className="flex items-center justify-between gap-3 border-t border-[#DDDDDD] pt-2"><dt className="font-semibold text-[#4D4D4D]">Total</dt><dd className="text-lg font-bold text-[#4D4D4D]">{formatBs(sale.totalBs)}</dd></div>
-              {sale.payments.map((payment) => (
-                <div key={payment.method} className="flex items-center justify-between gap-3">
-                  <dt className="text-[#7a7a7a]">{payment.methodLabel}</dt>
-                  <dd className="font-semibold">{formatBs(payment.amountBs)}</dd>
+              <div className="mt-3 border-t border-dashed border-[#CCCCCC] pt-3">
+                <div className="mb-2 flex justify-between gap-3 text-[11px] font-semibold uppercase tracking-wide text-[#6f6f6f]">
+                  <span>Detalle</span><span>Total</span>
                 </div>
-              ))}
-              <div className="flex items-center justify-between gap-3"><dt className="text-[#7a7a7a]">Cambio</dt><dd className="font-semibold">{formatBs(sale.changeBs)}</dd></div>
-              <div className="flex items-center justify-between gap-3"><dt className="text-[#7a7a7a]">Puntos acumulados</dt><dd className="font-semibold text-[#4f8f1f]">{formatNumber(sale.pointsEarned)} pts</dd></div>
-            </dl>
+                <ul className="space-y-2">
+                  {sale.items.map((item) => {
+                    const flavors = item.flavors.map((f) => f.variantName).filter(Boolean).join(' + ');
+                    const options = item.options
+                      .map((o) => [o.productName, o.variantName].filter(Boolean).join(' · '))
+                      .filter(Boolean)
+                      .join(' / ');
+                    const detail = flavors || options;
+                    return (
+                      <li key={item.id} className="flex items-start justify-between gap-3 text-xs">
+                        <div className="min-w-0">
+                          <p className="font-medium">{item.quantity} x {item.nameSnapshot}</p>
+                          {detail && <p className="mt-0.5 text-[11px] text-[#6f6f6f]">{detail}</p>}
+                          <p className="mt-0.5 text-[11px] text-[#6f6f6f]">{formatBs(item.unitPriceBs)} c/u</p>
+                        </div>
+                        <span className="shrink-0 font-semibold">{formatBs(item.lineTotalBs)}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              <dl className="mt-3 space-y-1 border-t border-dashed border-[#CCCCCC] pt-3 text-xs">
+                <div className="flex items-center justify-between gap-3"><dt className="text-[#6f6f6f]">Subtotal</dt><dd className="font-medium">{formatBs(sale.subtotalBs)}</dd></div>
+                {sale.takeawayFeeBs > 0 && <div className="flex items-center justify-between gap-3"><dt className="text-[#6f6f6f]">Tarifa de llevado</dt><dd className="font-medium">{formatBs(sale.takeawayFeeBs)}</dd></div>}
+                <div className="flex items-center justify-between gap-3 border-t border-dashed border-[#CCCCCC] pt-2 text-sm"><dt className="font-bold">TOTAL</dt><dd className="font-bold">{formatBs(sale.totalBs)}</dd></div>
+                {sale.payments.map((payment) => (
+                  <div key={payment.method} className="flex items-center justify-between gap-3">
+                    <dt className="text-[#6f6f6f]">{payment.methodLabel}</dt>
+                    <dd className="font-medium">{formatBs(payment.amountBs)}</dd>
+                  </div>
+                ))}
+                <div className="flex items-center justify-between gap-3"><dt className="text-[#6f6f6f]">Cambio</dt><dd className="font-medium">{formatBs(sale.changeBs)}</dd></div>
+                <div className="flex items-center justify-between gap-3"><dt className="text-[#6f6f6f]">Puntos acumulados</dt><dd className="font-medium">{formatNumber(sale.pointsEarned)} pts</dd></div>
+              </dl>
+
+              <p className="mt-4 border-t border-dashed border-[#CCCCCC] pt-3 text-center text-[11px] text-[#6f6f6f]">
+                Gracias por tu compra
+              </p>
+            </div>
           </div>
         )}
 
-        <div className="mt-6 flex shrink-0 flex-wrap justify-end gap-2">
+        <div className="mt-6 flex shrink-0 flex-wrap justify-end gap-2 print:hidden">
           <button type="button" className="btn-secondary" onClick={() => window.print()}>
             <Printer className="h-4 w-4" aria-hidden="true" />
-            Imprimir
+            Imprimir ticket
           </button>
           <button type="button" className="btn-primary" onClick={() => dialogRef.current?.close()}>
             Cerrar

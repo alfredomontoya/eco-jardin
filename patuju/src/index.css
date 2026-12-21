@@ -518,3 +518,74 @@ dialog.drawer[open] {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ============================================================
+   Comprobante de venta: impresión tipo ticket/boleta
+   ============================================================ */
+@media print {
+  @page {
+    margin: 4mm;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  dialog.receipt-dialog[open],
+  dialog.receipt-dialog[open] * {
+    visibility: visible !important;
+  }
+
+  dialog.receipt-dialog[open] {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  dialog.receipt-dialog[open]::backdrop {
+    display: none !important;
+    background: transparent !important;
+  }
+
+  dialog.receipt-dialog[open] .dialog-form {
+    max-height: none !important;
+    padding: 0 !important;
+  }
+
+  dialog.receipt-dialog[open] .dialog-scroll {
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .receipt-print {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+
+  .receipt-print .text-\[\#6f6f6f\],
+  .receipt-print .text-\[\#7a7a7a\] {
+    color: #333 !important;
+  }
+}
