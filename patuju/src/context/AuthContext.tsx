@@ -43,6 +43,7 @@ const EMPTY_PERMISSIONS: AppPermissions = {
   discardSales: false,
   cancelSales: false,
   manageTakeawayFee: false,
+  viewGlobalReports: false,
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -122,3 +123,4 @@ export function useAuth(): AuthContextValue {
   if (!context) throw new Error('useAuth debe usarse dentro de AuthProvider');
   return context;
 }
+

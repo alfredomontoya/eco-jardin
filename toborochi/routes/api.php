@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CashRegisterController;
 use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\ComboController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductVariantController;
 use App\Http\Controllers\Api\V1\SaleController;
@@ -54,6 +55,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('sales/{sale}/cancel', [SaleController::class, 'cancel'])->name('api.v1.sales.cancel');
 
         Route::get('cash-register/current', [CashRegisterController::class, 'current'])->name('api.v1.cash-register.current');
+        Route::get('dashboard/summary', [DashboardController::class, 'summary'])->name('api.v1.dashboard.summary');
         Route::post('cash-register/open', [CashRegisterController::class, 'open'])->name('api.v1.cash-register.open');
         Route::post('cash-register/close', [CashRegisterController::class, 'close'])->name('api.v1.cash-register.close');
 
@@ -61,4 +63,3 @@ Route::prefix('v1')->group(function (): void {
         Route::put('settings/takeaway-fee', [SettingController::class, 'updateTakeawayFee'])->name('api.v1.settings.takeaway-fee.update');
     });
 });
-

@@ -79,6 +79,7 @@ final class AuthController extends Controller
                     'confirmSales' => Gate::forUser($user)->allows('confirm-sales'),
                     'discardSales' => Gate::forUser($user)->allows('discard-sales'),
                     'cancelSales' => Gate::forUser($user)->allows('cancel-sales'),
+                    'viewGlobalReports' => Gate::forUser($user)->allows('view-global-reports'),
                     'manageTakeawayFee' => Gate::forUser($user)->allows('update', $setting),
                 ],
             ],

@@ -1,6 +1,7 @@
 import { apiRequest } from '@/lib/api';
 import type {
   AppSettings,
+  DashboardSummary,
   CashRegisterSession,
   Client,
   Sale,
@@ -505,3 +506,51 @@ export async function updateTakeawayFee(value: string): Promise<AppSettings> {
 
   return { takeawayFeeBs: String(data.takeaway_fee_bs ?? value) };
 }
+
+type ApiDashboardSummary = {
+  date: string;
+  sales_today: { total_bs: string | number; transactions: number; points_earned: string | number };
+  sales_by_hour: Array<{ hour: string; label: string; total_bs: string | number; transactions: number }>;
+  sales_by_seller: Array<{ seller_id: number; seller_name: string; total_bs: string | number; transactions: number }>;
+  sales_by_product: Array<{ name: string; quantity: number; total_bs: string | number }>;
+  low_stock: Array<{ id: number; name: string; stock_portions: string | number; min_stock_portions: string | number; is_exhausted: boolean }>;
+};
+
+export async function getDashboardSummary(date?: string): Promise<DashboardSummary> {
+  const query = date ? `?date=${encodeURIComponent(date)}` : '';
+  const { data } = await apiRequest<ApiDashboardSummary>(`/v1/dashboard/summary${query}`);
+
+  return {
+    date: data.date,
+    salesToday: {
+      totalBs: toNumber(data.sales_today.total_bs),
+      transactions: Number(data.sales_today.transactions ?? 0),
+      pointsEarned: toNumber(data.sales_today.points_earned),
+    },
+    salesByHour: (data.sales_by_hour ?? []).map((row) => ({
+      hour: row.hour,
+      label: row.label,
+      totalBs: toNumber(row.total_bs),
+      transactions: Number(row.transactions ?? 0),
+    })),
+    salesBySeller: (data.sales_by_seller ?? []).map((row) => ({
+      sellerId: Number(row.seller_id),
+      sellerName: row.seller_name,
+      totalBs: toNumber(row.total_bs),
+      transactions: Number(row.transactions ?? 0),
+    })),
+    salesByProduct: (data.sales_by_product ?? []).map((row) => ({
+      name: row.name,
+      quantity: Number(row.quantity ?? 0),
+      totalBs: toNumber(row.total_bs),
+    })),
+    lowStock: (data.low_stock ?? []).map((row) => ({
+      id: Number(row.id),
+      name: row.name,
+      stockPortions: toNumber(row.stock_portions),
+      minStockPortions: toNumber(row.min_stock_portions),
+      isExhausted: Boolean(row.is_exhausted),
+    })),
+  };
+}
+

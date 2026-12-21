@@ -5,6 +5,7 @@ import {
   createSale,
   discardSale,
   getCurrentCashRegister,
+  getDashboardSummary,
   listSales,
   listSettings,
   openCashRegister,
@@ -62,6 +63,7 @@ export function useSalesActions() {
       queryClient.invalidateQueries({ queryKey: cashRegisterKey }),
       queryClient.invalidateQueries({ queryKey: ['clients'] }),
       queryClient.invalidateQueries({ queryKey: ['catalog', 'supplies'] }),
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
     ]);
   };
 
@@ -108,4 +110,13 @@ export function useAppSettings() {
   });
 
   return { settings, updateFee };
+}
+
+export function useDashboardSummary(date?: string, enabled = true) {
+  return useQuery({
+    queryKey: ['dashboard', 'summary', date ?? 'today'],
+    queryFn: () => getDashboardSummary(date),
+    enabled,
+    staleTime: 30_000,
+  });
 }

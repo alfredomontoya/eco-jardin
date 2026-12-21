@@ -27,7 +27,11 @@ export interface SalesPermissions {
   manageTakeawayFee: boolean;
 }
 
-export type AppPermissions = ClientPermissions & CatalogPermissions & SalesPermissions;
+export interface ReportPermissions {
+  viewGlobalReports: boolean;
+}
+
+export type AppPermissions = ClientPermissions & CatalogPermissions & SalesPermissions & ReportPermissions;
 
 export interface AuthUser {
   id: number;
@@ -422,6 +426,39 @@ export interface AppSettings {
   takeawayFeeBs: string;
 }
 
+export interface DashboardSummary {
+  date: string;
+  salesToday: {
+    totalBs: number;
+    transactions: number;
+    pointsEarned: number;
+  };
+  salesByHour: Array<{
+    hour: string;
+    label: string;
+    totalBs: number;
+    transactions: number;
+  }>;
+  salesBySeller: Array<{
+    sellerId: number;
+    sellerName: string;
+    totalBs: number;
+    transactions: number;
+  }>;
+  salesByProduct: Array<{
+    name: string;
+    quantity: number;
+    totalBs: number;
+  }>;
+  lowStock: Array<{
+    id: number;
+    name: string;
+    stockPortions: number;
+    minStockPortions: number;
+    isExhausted: boolean;
+  }>;
+}
+
 export interface Order {
   id: number;
   code: string;
@@ -436,3 +473,5 @@ export interface ApiResult<T> {
   data: T;
   meta?: Record<string, unknown>;
 }
+
+
