@@ -7,7 +7,7 @@ import { AlertCircle, Leaf } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, sessionExpired } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<ValidationErrors>({});
@@ -56,6 +56,13 @@ export default function LoginPage() {
               Usá las credenciales de tu usuario de Toborochi para gestionar el club.
             </p>
           </div>
+
+          {sessionExpired && !message && (
+            <div className="mt-5 flex gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800" role="alert">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Tu sesión expiró. Volvé a iniciar sesión para continuar.</span>
+            </div>
+          )}
 
           {message && (
             <div

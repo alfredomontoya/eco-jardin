@@ -16,6 +16,8 @@ type AuthContextValue = {
   user: AuthSession['user'] | null;
   permissions: AppPermissions;
   status: AuthStatus;
+  sessionExpired: boolean;
+  clearSession: () => void;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 };
@@ -46,10 +48,12 @@ const EMPTY_PERMISSIONS: AppPermissions = {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [status, setStatus] = useState<AuthStatus>('loading');
+  const [sessionExpired, setSessionExpired] = useState(false);
 
-  const applySession = useCallback((next: AuthSession | null): void => {
+  const applySession = useCallback((next: AuthSession | null, expired = false): void => {
     setSession(next);
     setStatus(next ? 'authenticated' : 'unauthenticated');
+    setSessionExpired(expired);
   }, []);
 
   useEffect(() => {
@@ -66,6 +70,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
+  }, [applySession]);
+
+  useEffect(() => {
+    const handleUnauthorized = (): void => {
+      applySession(null, true);
+    };
+
+    window.addEventListener('patuju:unauthorized', handleUnauthorized as EventListener);
+    return () => window.removeEventListener('patuju:unauthorized', handleUnauthorized as EventListener);
+  }, [applySession]);
+
+  const clearSession = useCallback((): void => {
+    applySession(null);
   }, [applySession]);
 
   const login = useCallback(
@@ -89,10 +106,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user: session?.user ?? null,
       permissions: session?.permissions ?? EMPTY_PERMISSIONS,
       status,
+      sessionExpired,
+      clearSession,
       login,
       logout,
     }),
-    [session, status, login, logout],
+    [session, status, sessionExpired, clearSession, login, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

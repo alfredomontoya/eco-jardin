@@ -55,6 +55,10 @@ export class ApiError extends Error {
     super(message);
     this.name = 'ApiError';
   }
+
+  get isUnauthenticated(): boolean {
+    return this.status === 401;
+  }
 }
 
 function readCookie(name: string): string | null {
@@ -120,19 +124,26 @@ export async function apiRequest<T>(
 
   let response: Response;
 
-  try {
+  const doFetch = async (): Promise<Response> => {
     if (isWrite) {
       await ensureCsrfCookie();
       const csrfToken = readCookie('XSRF-TOKEN');
       if (csrfToken) headers.set('X-XSRF-TOKEN', csrfToken);
     }
 
-    response = await fetch(`${apiBaseUrl}${path}`, {
+    return fetch(`${apiBaseUrl}${path}`, {
       ...options,
       method,
       headers,
       credentials: 'include',
     });
+  };
+
+  try {
+    response = await doFetch();
+    if (response.status === 419 && isWrite) {
+      response = await doFetch();
+    }
   } catch (error) {
     if (error instanceof TypeError) {
       throw new ApiError(
@@ -152,12 +163,31 @@ export async function apiRequest<T>(
 
   if (!response.ok) {
     const body = asRecord(payload);
+    const rawMessage = typeof body?.message === 'string' ? body.message : null;
+    const defaultMessage =
+      response.status === 401
+        ? 'Tu sesión expiró. Inicia sesión nuevamente.'
+        : response.status === 419
+          ? 'Tu sesión o token CSRF expiró. Recarga la página e inicia sesión nuevamente.'
+          : `Error ${response.status} al consultar Toborochi`;
     const message =
-      typeof body?.message === 'string'
-        ? body.message
-        : `Error ${response.status} al consultar Toborochi`;
+      response.status === 401 && rawMessage?.toLowerCase() === 'unauthenticated.'
+        ? defaultMessage
+        : response.status === 419 && (rawMessage?.toLowerCase().includes('csrf') || rawMessage?.toLowerCase() === 'page expired.')
+          ? defaultMessage
+          : (rawMessage ?? defaultMessage);
 
-    throw new ApiError(message, response.status, normalizeErrors(body?.errors));
+    const apiError = new ApiError(message, response.status, normalizeErrors(body?.errors));
+
+    const isAuthProbe =
+      path.startsWith('/v1/auth/login') ||
+      path.startsWith('/v1/auth/me') ||
+      path.startsWith('/v1/auth/logout');
+    if ((response.status === 401 || response.status === 419) && typeof window !== 'undefined' && !isAuthProbe) {
+      window.dispatchEvent(new CustomEvent('patuju:unauthorized', { detail: { status: response.status } }));
+    }
+
+    throw apiError;
   }
 
   const envelope = asRecord(payload);

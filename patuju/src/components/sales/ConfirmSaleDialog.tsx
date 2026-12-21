@@ -2,13 +2,22 @@ import Field from '@/components/ui/Field';
 import Badge from '@/components/ui/Badge';
 import { formatBs, formatNumber } from '@/lib/utils';
 import type { SalePaymentInput, SaleQuote } from '@/types';
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert, LogIn } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+
+type CheckoutItem = {
+  key: string;
+  name: string;
+  detail: string;
+  quantity: number;
+  unitPriceBs: number;
+};
 
 type Props = {
   open: boolean;
   saleCode?: string | null;
   quote: SaleQuote | null;
+  items: CheckoutItem[];
   quoteLoading: boolean;
   quoteError: string | null;
   isTakeaway: boolean;
@@ -18,12 +27,14 @@ type Props = {
   error: string | null;
   onClose: () => void;
   onConfirm: (payments: SalePaymentInput) => void;
+  onSessionExpired?: () => void;
 };
 
 export default function ConfirmSaleDialog({
   open,
   saleCode,
   quote,
+  items,
   quoteLoading,
   quoteError,
   isTakeaway,
@@ -33,6 +44,7 @@ export default function ConfirmSaleDialog({
   error,
   onClose,
   onConfirm,
+  onSessionExpired,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -71,6 +83,7 @@ export default function ConfirmSaleDialog({
   const qrTooHigh = qrAmount - totalBs > 0.009;
   const changeInvalid = change - cashAmount > 0.009;
   const hasInsufficientStock = quote?.consumption.some((line) => !line.sufficient) ?? false;
+  const sessionExpired = [error, quoteError].some((message) => /sesión expiró|unauthenticated/i.test(message ?? ''));
   const canSubmit =
     !busy && !quoteLoading && !!quote && !quoteError && !hasInsufficientStock && !qrTooHigh && !changeInvalid && missing <= 0.009;
 
@@ -114,9 +127,12 @@ export default function ConfirmSaleDialog({
             </label>
 
             {quoteError && (
-              <p className="mt-4 rounded-xl border border-[#DDDDDD] bg-white p-3 text-sm text-[#8c3535]" role="alert">
-                {quoteError}
-              </p>
+              <div className="mt-4 rounded-xl border border-[#DDDDDD] bg-white p-3 text-sm text-[#8c3535]" role="alert">
+                <p>{quoteError}</p>
+                {sessionExpired && onSessionExpired && (
+                  <button type="button" className="btn-secondary mt-3" onClick={onSessionExpired}><LogIn className="h-4 w-4" aria-hidden="true" />Iniciar sesión</button>
+                )}
+              </div>
             )}
 
             {!quote && !quoteError && (
@@ -125,6 +141,20 @@ export default function ConfirmSaleDialog({
 
             {quote && (
               <div className="mt-4">
+                {items.length > 0 && (
+                  <ul className="mb-4 space-y-2 rounded-xl border border-[#DDDDDD] bg-white p-3">
+                    {items.map((item) => (
+                      <li key={item.key} className="flex items-start justify-between gap-3 text-sm">
+                        <div className="min-w-0">
+                          <p className="font-medium text-[#4D4D4D]">{item.quantity} x {item.name}</p>
+                          {item.detail && item.detail !== 'Sin sabor' && <p className="truncate text-xs text-[#7a7a7a]">{item.detail}</p>}
+                        </div>
+                        <span className="shrink-0 font-semibold text-[#4D4D4D]">{formatBs(item.unitPriceBs * item.quantity)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
                 <dl className="grid gap-2 text-sm">
                   <div className="flex items-center justify-between gap-3"><dt className="text-[#7a7a7a]">Subtotal</dt><dd className="font-semibold">{formatBs(quote.subtotalBs)}</dd></div>
                   <div className="flex items-center justify-between gap-3"><dt className="text-[#7a7a7a]">Tarifa de llevado</dt><dd className="font-semibold">{formatBs(quote.takeawayFeeBs)}</dd></div>
@@ -196,7 +226,14 @@ export default function ConfirmSaleDialog({
             {qrTooHigh && <p className="field-error mt-3" role="alert">El QR no puede ser mayor al total.</p>}
             {changeInvalid && <p className="field-error mt-3" role="alert">El cambio solo puede salir del efectivo.</p>}
             {!qrTooHigh && !changeInvalid && missing > 0.009 && <p className="field-error mt-3" role="alert">El pago no cubre el total de la venta.</p>}
-            {error && <p className="field-error mt-3" role="alert">{error}</p>}
+            {error && (
+              <div className="mt-3" role="alert">
+                <p className="field-error">{error}</p>
+                {sessionExpired && onSessionExpired && (
+                  <button type="button" className="btn-secondary mt-3" onClick={onSessionExpired}><LogIn className="h-4 w-4" aria-hidden="true" />Iniciar sesión</button>
+                )}
+              </div>
+            )}
           </section>
         </div>
 

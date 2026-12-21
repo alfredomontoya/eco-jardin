@@ -77,7 +77,7 @@ function itemDetail(item: SaleDraftItem, products: Product[], combos: Combo[]): 
 }
 
 export default function PosBuilder({ products, combos, takeawayFeeBs, editingSale, onEditingChange }: Props) {
-  const { user, permissions } = useAuth();
+  const { user, permissions, clearSession } = useAuth();
   const actions = useSalesActions();
   const [clientSelection, setClientSelection] = useState<SaleClientSelection | null>(null);
   const [items, setItems] = useState<SaleDraftItem[]>([]);
@@ -485,6 +485,13 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
         open={confirmOpen}
         saleCode={saleToConfirm?.code ?? editingSale?.code ?? null}
         quote={quoteData ?? null}
+        items={items.map((item) => ({
+          key: item.key,
+          name: item.name,
+          detail: itemDetail(item, products, combos),
+          quantity: item.quantity,
+          unitPriceBs: item.unitPriceBs,
+        }))}
         quoteLoading={quoteBusy}
         quoteError={quoteErrorMessage}
         isTakeaway={isTakeaway}
@@ -494,6 +501,7 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
         error={confirmError}
         onClose={() => { setConfirmOpen(false); setConfirmError(null); }}
         onConfirm={(payments) => void confirmWithPayment(payments)}
+        onSessionExpired={clearSession}
       />
 
       <ConfirmDialog open={discardOpen} title="Descartar borrador" description={`El borrador ${editingSale?.code ?? ''} quedará descartado. No afecta stock ni puntos.`} confirmLabel="Descartar" danger onConfirm={() => { setDiscardOpen(false); void discard(); }} onCancel={() => setDiscardOpen(false)} />
