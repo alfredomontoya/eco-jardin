@@ -21,6 +21,8 @@ type Props = {
   takeawayFeeBs: string;
   editingSale: Sale | null;
   onEditingChange: (sale: Sale | null) => void;
+  autoOpenConfirmForSaleId?: number | null;
+  onAutoOpenConfirmHandled?: () => void;
 };
 
 type Notice = { kind: 'success' | 'error'; message: string };
@@ -77,7 +79,7 @@ function itemDetail(item: SaleDraftItem, products: Product[], combos: Combo[]): 
   }).join(' · ');
 }
 
-export default function PosBuilder({ products, combos, takeawayFeeBs, editingSale, onEditingChange }: Props) {
+export default function PosBuilder({ products, combos, takeawayFeeBs, editingSale, onEditingChange, autoOpenConfirmForSaleId = null, onAutoOpenConfirmHandled }: Props) {
   const { user, permissions, clearSession } = useAuth();
   const actions = useSalesActions();
   const [clientSelection, setClientSelection] = useState<SaleClientSelection | null>(null);
@@ -100,11 +102,17 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
   const nextKey = useRef(0);
   const handledEditId = useRef<number | null>(null);
   const failedEditId = useRef<number | null>(null);
+  const autoConfirmHandledRef = useRef<number | null>(null);
 
   const createKey = (): string => { nextKey.current += 1; return `draft-${nextKey.current}`; };
 
   useEffect(() => {
-    if (!editingSale) { handledEditId.current = null; failedEditId.current = null; return; }
+    if (!editingSale) {
+      handledEditId.current = null;
+      failedEditId.current = null;
+      autoConfirmHandledRef.current = null;
+      return;
+    }
     if (handledEditId.current === editingSale.id) return;
     const converted = draftItemsFromSale(editingSale, products, combos, createKey);
     const convertedClient = clientFromSale(editingSale);
@@ -123,6 +131,21 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
     setNotice(null);
     handledEditId.current = editingSale.id;
   }, [editingSale, products, combos]);
+
+  useEffect(() => {
+    if (!autoOpenConfirmForSaleId || !editingSale) return;
+    if (editingSale.id !== autoOpenConfirmForSaleId) return;
+    if (handledEditId.current !== editingSale.id) return;
+    if (autoConfirmHandledRef.current === editingSale.id) return;
+    if (items.length === 0) return;
+
+    autoConfirmHandledRef.current = editingSale.id;
+    setConfirmError(null);
+    setNotice(null);
+    setSaleToConfirm(editingSale);
+    setConfirmOpen(true);
+    onAutoOpenConfirmHandled?.();
+  }, [autoOpenConfirmForSaleId, editingSale, items.length, onAutoOpenConfirmHandled]);
 
   const draft = useMemo<SaleDraft | null>(() => (items.length > 0 ? { client: clientSelection ?? { kind: 'anonymous', label: 'Venta anónima' }, isTakeaway, items } : null), [clientSelection, isTakeaway, items]);
   const quote = useSaleQuote(draft);

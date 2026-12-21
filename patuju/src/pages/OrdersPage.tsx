@@ -38,6 +38,7 @@ export default function OrdersPage() {
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(15);
   const [editingSale, setEditingSale] = useState<Sale | null>(null);
+  const [confirmSaleId, setConfirmSaleId] = useState<number | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
 
@@ -167,6 +168,8 @@ export default function OrdersPage() {
         takeawayFeeBs={settingsQuery.settings.data?.takeawayFeeBs ?? '0.00'}
         editingSale={editingSale}
         onEditingChange={setEditingSale}
+        autoOpenConfirmForSaleId={confirmSaleId}
+        onAutoOpenConfirmHandled={() => setConfirmSaleId(null)}
       />
 
       <section aria-label="Resumen del historial" className="grid gap-4 sm:grid-cols-3">
@@ -234,7 +237,7 @@ export default function OrdersPage() {
             canDiscard={canDiscard}
             canCancel={permissions.cancelSales}
             onEdit={handleEdit}
-            onConfirm={(sale) => { setNotice(null); setEditingSale(sale); }}
+            onConfirm={(sale) => { setNotice(null); setConfirmSaleId(sale.id); setEditingSale(sale); }}
             onDiscard={(sale) => setConfirmation({ kind: 'discard', sale })}
             onCancel={(sale) => setConfirmation({ kind: 'cancel', sale })}
           />
