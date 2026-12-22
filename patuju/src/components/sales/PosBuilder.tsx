@@ -2,7 +2,8 @@ import Badge from '@/components/ui/Badge';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import EmptyState from '@/components/ui/EmptyState';
 import Field from '@/components/ui/Field';
-import ClientPicker from '@/components/sales/ClientPicker';
+import PatujuImage from '@/components/ui/PatujuImage';
+import AssignClientDialog from '@/components/sales/AssignClientDialog';
 import ConfirmSaleDialog from '@/components/sales/ConfirmSaleDialog';
 import SaleItemDialog, { type NewSaleItem } from '@/components/sales/SaleItemDialog';
 import SaleReceiptDialog from '@/components/sales/SaleReceiptDialog';
@@ -12,7 +13,7 @@ import { asApiError, firstValidationError, type ValidationErrors } from '@/lib/a
 import { clientFromSale } from '@/lib/salesApi';
 import { formatBs } from '@/lib/utils';
 import type { Combo, Product, Sale, SaleClientSelection, SaleDraft, SaleDraftItem, SalePaymentInput } from '@/types';
-import { Package, Pencil, Plus, Save, Search, Trash2 } from 'lucide-react';
+import { Package, Pencil, Plus, Save, Search, ShoppingBag, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 type Props = {
@@ -23,6 +24,8 @@ type Props = {
   onEditingChange: (sale: Sale | null) => void;
   autoOpenConfirmForSaleId?: number | null;
   onAutoOpenConfirmHandled?: () => void;
+  onExit?: () => void;
+  onCompleted?: () => void;
 };
 
 type Notice = { kind: 'success' | 'error'; message: string };
@@ -79,7 +82,7 @@ function itemDetail(item: SaleDraftItem, products: Product[], combos: Combo[]): 
   }).join(' · ');
 }
 
-export default function PosBuilder({ products, combos, takeawayFeeBs, editingSale, onEditingChange, autoOpenConfirmForSaleId = null, onAutoOpenConfirmHandled }: Props) {
+export default function PosBuilder({ products, combos, takeawayFeeBs, editingSale, onEditingChange, autoOpenConfirmForSaleId = null, onAutoOpenConfirmHandled, onExit, onCompleted }: Props) {
   const { user, permissions, clearSession } = useAuth();
   const actions = useSalesActions();
   const [clientSelection, setClientSelection] = useState<SaleClientSelection | null>(null);
@@ -99,6 +102,7 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [notice, setNotice] = useState<Notice | null>(null);
   const [discardOpen, setDiscardOpen] = useState(false);
+  const [assignClientMode, setAssignClientMode] = useState<'save' | 'confirm' | null>(null);
   const nextKey = useRef(0);
   const handledEditId = useRef<number | null>(null);
   const failedEditId = useRef<number | null>(null);
@@ -147,7 +151,10 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
     onAutoOpenConfirmHandled?.();
   }, [autoOpenConfirmForSaleId, editingSale, items.length, onAutoOpenConfirmHandled]);
 
-  const draft = useMemo<SaleDraft | null>(() => (items.length > 0 ? { client: clientSelection ?? { kind: 'anonymous', label: 'Venta anónima' }, isTakeaway, items } : null), [clientSelection, isTakeaway, items]);
+  const buildDraft = (client: SaleClientSelection | null): SaleDraft | null =>
+    items.length > 0 ? { client: client ?? { kind: 'anonymous', label: 'Venta anónima' }, isTakeaway, items } : null;
+
+  const draft = useMemo<SaleDraft | null>(() => buildDraft(clientSelection), [clientSelection, isTakeaway, items]);
   const quote = useSaleQuote(draft);
   const quoteData = quote.data;
   const hasInsufficientStock = quoteData?.consumption.some((line) => !line.sufficient) ?? false;
@@ -196,6 +203,11 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
     onEditingChange(null);
   };
 
+  const exitEditor = (): void => {
+    clearDraft();
+    onExit?.();
+  };
+
   const addItem = (newItem: NewSaleItem): void => {
     setNotice(null);
     setErrors({});
@@ -240,16 +252,22 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
     setItems((current) => current.map((item) => item.key === key ? { ...item, quantity: Math.min(100, Math.max(1, item.quantity + delta)) } : item));
   };
 
-  const persistDraft = async (): Promise<Sale | null> => {
-    if (!draft) {
+  const persistDraft = async (client: SaleClientSelection | null, options?: { silent?: boolean; navigateOnSuccess?: boolean }): Promise<Sale | null> => {
+    const nextDraft = buildDraft(client);
+    if (!nextDraft) {
       setNotice({ kind: 'error', message: 'Agrega al menos un producto o combo.' });
       return null;
     }
     setErrors({});
-    setNotice(null);
+    if (!options?.silent) setNotice(null);
     try {
-      const saved = editingSale ? await actions.update.mutateAsync({ id: editingSale.id, draft }) : await actions.create.mutateAsync(draft);
+      const saved = editingSale ? await actions.update.mutateAsync({ id: editingSale.id, draft: nextDraft }) : await actions.create.mutateAsync(nextDraft);
       onEditingChange(saved);
+      if (options?.navigateOnSuccess) {
+        clearDraft();
+        onCompleted?.();
+        return saved;
+      }
       setNotice({ kind: 'success', message: `Venta ${saved.code} guardada como pendiente.` });
       return saved;
     } catch (error) {
@@ -258,18 +276,42 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
     }
   };
 
-  const openConfirm = async (): Promise<void> => {
+  const handleSavePending = (): void => {
+    if (!draft) {
+      setNotice({ kind: 'error', message: 'Agrega al menos un producto o combo.' });
+      return;
+    }
+    setNotice(null);
+    setErrors({});
+    setAssignClientMode('save');
+  };
+
+  const handleOpenConfirm = (): void => {
     if (!draft) {
       setNotice({ kind: 'error', message: 'Agrega al menos un producto o combo.' });
       return;
     }
     setConfirmError(null);
     setNotice(null);
-    const saved = await persistDraft();
-    if (saved) {
-      setSaleToConfirm(saved);
-      setNotice(null);
-      setConfirmOpen(true);
+    setErrors({});
+    setAssignClientMode('confirm');
+  };
+
+  const handleAssignClientConfirm = async (selection: SaleClientSelection | null): Promise<void> => {
+    const mode = assignClientMode;
+    setClientSelection(selection);
+    setAssignClientMode(null);
+    if (mode === 'save') {
+      await persistDraft(selection, { navigateOnSuccess: true });
+      return;
+    }
+    if (mode === 'confirm') {
+      const saved = await persistDraft(selection, { silent: true });
+      if (saved) {
+        setSaleToConfirm(saved);
+        setConfirmError(null);
+        setConfirmOpen(true);
+      }
     }
   };
 
@@ -282,6 +324,10 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
       setConfirmOpen(false);
       setSaleToConfirm(null);
       clearDraft();
+      if (onCompleted) {
+        onCompleted();
+        return;
+      }
       setReceiptSale(confirmed);
       setNotice({ kind: 'success', message: `Venta ${confirmed.code} confirmada. Stock${confirmed.clientId ? ', puntos' : ''} y caja actualizados.` });
     } catch (error) {
@@ -296,8 +342,13 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
     setNotice(null);
     try {
       await actions.discard.mutateAsync(editingSale.id);
+      const code = editingSale.code;
       clearDraft();
-      setNotice({ kind: 'success', message: `Borrador ${editingSale.code} descartado.` });
+      if (onCompleted) {
+        onCompleted();
+        return;
+      }
+      setNotice({ kind: 'success', message: `Borrador ${code} descartado.` });
     } catch (error) {
       reportError(error, 'No pudimos descartar el borrador.');
     }
@@ -320,16 +371,11 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
       </div>
 
       <div className="mt-5 space-y-5">
-        <section aria-labelledby="pos-client-title">
-          <h3 id="pos-client-title" className="mb-3 text-sm font-bold text-[#4D4D4D]">1. Cliente (opcional)</h3>
-          <ClientPicker selection={clientSelection} canRegister={permissions.createPosClients} onSelect={(selection) => { setClientSelection(selection); setErrors({}); setNotice(null); }} onClear={() => setClientSelection(null)} />
-        </section>
-
         <section aria-labelledby="pos-catalog-title">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 id="pos-catalog-title" className="text-sm font-bold text-[#4D4D4D]">2. Productos y detalle</h3>
-              <p className="mt-1 text-xs text-[#7a7a7a]">Filtra por categoría y toca un producto para agregarlo al detalle.</p>
+              <h3 id="pos-catalog-title" className="text-sm font-bold text-[#4D4D4D]">Productos y detalle</h3>
+              <p className="mt-1 text-xs text-[#7a7a7a]">Filtra por categoría y toca un producto para agregarlo al detalle. El cliente se asigna al guardar o cobrar.</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" className="btn-secondary" onClick={() => openItemDialog('producto')} disabled={activeProducts.length === 0}><Plus className="h-4 w-4" aria-hidden="true" />Producto</button>
@@ -380,30 +426,39 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
                   const selectedCount = items.filter((item) => item.type === 'producto' && item.productId === product.id).length;
                   const selected = selectedProductIds.has(product.id);
                   return (
-                    <button key={`product-${product.id}`} type="button" className={`rounded-xl border p-3 text-left transition ${selected ? 'border-[#7AC143] bg-[#f6fbf1] shadow-sm' : 'border-[#DDDDDD] bg-white hover:border-[#b7d89a] hover:bg-[#fafcf8]'}`} onClick={() => openItemDialog('producto', product.id)} aria-pressed={selected} aria-label={`Agregar ${product.name}`}>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="flex items-center gap-2 truncate font-semibold text-[#4D4D4D]">
-                            {product.flavorColor && (
-                              <span className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-[#DDDDDD]" style={{ backgroundColor: product.flavorColor }} aria-hidden="true" />
-                            )}
-                            <span className="truncate">{product.name}</span>
-                          </p>
-                          <p className="mt-1 text-xs text-[#7a7a7a]">
-                            {product.maxFlavorsPerUnit > 1
-                              ? `${product.variants.length} sabor(es) para combinar`
-                              : product.flavorColor
-                                ? 'Producto por sabor'
-                                : product.variants.length > 0
-                                  ? `${product.variants.length} sabor(es)`
-                                  : 'Sin sabores configurados'}
-                          </p>
+                    <button key={`product-${product.id}`} type="button" className={`overflow-hidden rounded-xl border text-left transition ${selected ? 'border-[#7AC143] bg-[#f6fbf1] shadow-sm' : 'border-[#DDDDDD] bg-white hover:border-[#b7d89a] hover:bg-[#fafcf8]'}`} onClick={() => openItemDialog('producto', product.id)} aria-pressed={selected} aria-label={`Agregar ${product.name}`}>
+                      <PatujuImage
+                        src={product.image}
+                        alt={product.name}
+                        className="aspect-[4/3] w-full border-b border-[#ececec] bg-[#f3f3f3]"
+                        imageClassName="transition duration-300"
+                        fallbackLabel={product.name}
+                      />
+                      <div className="p-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="flex items-center gap-2 truncate font-semibold text-[#4D4D4D]">
+                              {product.flavorColor && (
+                                <span className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-[#DDDDDD]" style={{ backgroundColor: product.flavorColor }} aria-hidden="true" />
+                              )}
+                              <span className="truncate">{product.name}</span>
+                            </p>
+                            <p className="mt-1 text-xs text-[#7a7a7a]">
+                              {product.maxFlavorsPerUnit > 1
+                                ? `${product.variants.length} sabor(es) para combinar`
+                                : product.flavorColor
+                                  ? 'Producto por sabor'
+                                  : product.variants.length > 0
+                                    ? `${product.variants.length} sabor(es)`
+                                    : 'Sin sabores configurados'}
+                            </p>
+                          </div>
+                          {selected && <span className="pill pill-green shrink-0">{selectedCount} en venta</span>}
                         </div>
-                        {selected && <span className="pill pill-green shrink-0">{selectedCount} en venta</span>}
-                      </div>
-                      <div className="mt-3 flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-[#4D4D4D]">{formatBs(product.priceBs)}</span>
-                        <span className="text-xs font-semibold text-[#67BC2A]">Agregar</span>
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-[#4D4D4D]">{formatBs(product.priceBs)}</span>
+                          <span className="text-xs font-semibold text-[#67BC2A]">Agregar</span>
+                        </div>
                       </div>
                     </button>
                   );
@@ -437,7 +492,7 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
               )}
             </div>
 
-            <div className="rounded-xl border border-[#DDDDDD] bg-[#fafaf8] p-3 xl:sticky xl:top-4">
+            <div id="pos-order-detail" className="rounded-xl border border-[#DDDDDD] bg-[#fafaf8] p-3 xl:sticky xl:top-4 scroll-mt-4">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <h4 className="text-sm font-bold text-[#4D4D4D]">Detalle de la venta</h4>
                 <span className="text-xs text-[#7a7a7a]">{items.length} ítem(s)</span>
@@ -506,10 +561,10 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
                 )}
 
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                  <button type="button" className="btn-secondary" disabled={!canSubmit} onClick={() => void persistDraft()}><Save className="h-4 w-4" aria-hidden="true" />Guardar pendiente</button>
-                  <button type="button" className="btn-primary" disabled={!canSubmit} onClick={() => void openConfirm()}><Pencil className="h-4 w-4" aria-hidden="true" />Cobrar y confirmar</button>
+                  <button type="button" className="btn-secondary" disabled={!canSubmit} onClick={handleSavePending}><Save className="h-4 w-4" aria-hidden="true" />Guardar pendiente</button>
+                  <button type="button" className="btn-primary" disabled={!canSubmit} onClick={handleOpenConfirm}><Pencil className="h-4 w-4" aria-hidden="true" />Cobrar y confirmar</button>
                   {canDiscard && <button type="button" className="btn-secondary btn-secondary-danger" onClick={() => setDiscardOpen(true)} disabled={actions.discard.isPending}><Trash2 className="h-4 w-4" aria-hidden="true" />Descartar borrador</button>}
-                  <button type="button" className="btn-secondary" onClick={clearDraft} disabled={!clientSelection && items.length === 0}>{editingSale ? 'Salir de la edición' : 'Limpiar'}</button>
+                  <button type="button" className="btn-secondary" onClick={editingSale ? exitEditor : clearDraft} disabled={!editingSale && !clientSelection && items.length === 0}>{editingSale ? 'Volver a pedidos' : 'Limpiar'}</button>
                 </div>
               </div>
             </div>
@@ -517,7 +572,40 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
         </section>
       </div>
 
+      {(items.length > 0 || !!editingSale) && (
+        <button
+          type="button"
+          className="fixed bottom-4 right-4 z-40 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border border-[#7AC143]/30 bg-white px-4 py-3 text-left shadow-lg shadow-black/10 transition hover:bg-[#f6fbf1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7AC143] xl:hidden"
+          onClick={() => document.getElementById('pos-order-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          aria-label={editingSale ? `Ir al detalle del pedido ${editingSale.code}` : 'Ir al detalle del nuevo pedido'}
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7AC143]/15 text-[#67BC2A]">
+            <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-bold text-[#4D4D4D]">
+              {editingSale ? `Editando ${editingSale.code}` : 'Nuevo pedido'}
+            </span>
+            <span className="block truncate text-xs text-[#7a7a7a]">
+              {items.length} ítem(s) · {formatBs(quoteData?.totalBs ?? 0)} · Ver detalle
+            </span>
+          </span>
+        </button>
+      )}
+
       <SaleItemDialog open={dialogOpen} initialType={dialogType} products={activeProducts} combos={activeCombos} initialProductId={dialogProductId} initialComboId={dialogComboId} onClose={() => setDialogOpen(false)} onAdd={addItem} />
+
+      <AssignClientDialog
+        open={assignClientMode !== null}
+        title={assignClientMode === 'confirm' ? 'Asignar cliente antes de cobrar' : 'Asignar cliente al pedido'}
+        description={assignClientMode === 'confirm' ? 'Puedes buscar un cliente existente, registrar uno nuevo o continuar sin cliente. Luego se abrirá el cobro.' : 'Puedes buscar un cliente existente, registrar uno nuevo o continuar sin cliente antes de guardar el pedido pendiente.'}
+        confirmLabel={assignClientMode === 'confirm' ? 'Continuar al cobro' : 'Guardar pedido pendiente'}
+        initialSelection={clientSelection}
+        canRegister={permissions.createPosClients}
+        busy={actions.create.isPending || actions.update.isPending}
+        onClose={() => setAssignClientMode(null)}
+        onConfirm={(selection) => void handleAssignClientConfirm(selection)}
+      />
 
       <ConfirmSaleDialog
         open={confirmOpen}

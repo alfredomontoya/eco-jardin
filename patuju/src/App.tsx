@@ -3,7 +3,9 @@ import { useAuth } from '@/context/AuthContext';
 import ClientsPage from '@/pages/ClientsPage';
 import DashboardPage from '@/pages/DashboardPage';
 import HelpPage from '@/pages/HelpPage';
+import InventoryPage from '@/pages/InventoryPage';
 import LoginPage from '@/pages/LoginPage';
+import OrderEditorPage from '@/pages/OrderEditorPage';
 import OrdersPage from '@/pages/OrdersPage';
 import ProductsPage from '@/pages/ProductsPage';
 import PromotionsPage from '@/pages/PromotionsPage';
@@ -32,7 +34,7 @@ export default function App() {
   if (status === 'loading') {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-[#f7f8f6]" aria-busy="true">
-        <p className="text-sm font-medium text-[#7a7a7a]">Verificando sesión con Toborochi…</p>
+        <p className="text-sm font-medium text-[#7a7a7a]">Verificando sesión con Toborochi.</p>
       </main>
     );
   }
@@ -44,8 +46,11 @@ export default function App() {
       <Route element={<AppShell />}>
         <Route index element={<DashboardPage />} />
         <Route path="/productos" element={<ProductsPage />} />
+        <Route path="/inventario" element={<InventoryPage />} />
         <Route path="/clientes" element={<ClientsPage />} />
         <Route path="/pedidos" element={<OrdersPage />} />
+        <Route path="/pedidos/nuevo" element={<OrderEditorPage />} />
+        <Route path="/pedidos/:saleId/editar" element={<OrderEditorPage />} />
         <Route path="/reportes" element={<ReportsPage />} />
         <Route path="/promociones" element={<PromotionsPage />} />
         <Route path="/configuracion" element={<SettingsPage />} />

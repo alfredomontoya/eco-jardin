@@ -1,7 +1,7 @@
 <?php
 
-it('returns a successful response', function () {
+it('returns api info on root', function () {
     $response = $this->get('/');
 
-    $response->assertStatus(200);
+    $response->assertOk()->assertJsonPath('status', 'ok');
 });

@@ -6,6 +6,7 @@ import {
   discardSale,
   getCurrentCashRegister,
   getDashboardSummary,
+  getSale,
   listSales,
   listSettings,
   openCashRegister,
@@ -29,6 +30,18 @@ export function useSalesList(params: SaleListParams) {
     queryKey: [...salesKey, params],
     queryFn: () => listSales(params),
     placeholderData: (previous) => previous,
+  });
+}
+
+export function useSale(id: number | null) {
+  return useQuery({
+    queryKey: [...salesKey, 'detail', id],
+    queryFn: () => {
+      if (id === null) throw new Error('Falta el identificador del pedido.');
+      return getSale(id);
+    },
+    enabled: id !== null,
+    staleTime: 0,
   });
 }
 

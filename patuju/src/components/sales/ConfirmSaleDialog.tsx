@@ -57,20 +57,30 @@ export default function ConfirmSaleDialog({
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (open && !dialog.open) {
-      setQr('0');
-      setCash(totalBs.toFixed(2));
+      // Por defecto se cobra por QR el total; el usuario puede ajustar a mixto/efectivo.
+      setQr(totalBs.toFixed(2));
+      setCash('0.00');
       dialog.showModal();
     }
     if (!open && dialog.open) dialog.close();
   }, [open, totalBs]);
 
-  // Si el total cambia (ej. toggle para llevar) y el efectivo seguía igual al total anterior, ajustarlo.
+  // Si el total cambia (ej. toggle para llevar), ajustar el monto que parece "auto" (QR por defecto o efectivo exacto anterior).
   useEffect(() => {
     if (!open) return;
+    setQr((currentQr) => {
+      const qrValue = Number(currentQr || 0);
+      const cashValue = Number(cash || 0);
+      // Caso por defecto: todo por QR, efectivo en 0.
+      if (cashValue <= 0.009) return totalBs.toFixed(2);
+      // Caso mixto: no tocar automáticamente.
+      if (qrValue > 0.009 && cashValue > 0.009) return currentQr;
+      return currentQr;
+    });
     setCash((current) => {
       const currentValue = Number(current || 0);
-      // solo auto-ajustar cuando parece "monto exacto" anterior (o vacío)
-      if (current === '' || Math.abs(currentValue - 0) < 0.001) return totalBs.toFixed(2);
+      // Mantener efectivo 0 cuando está en modo QR por defecto.
+      if (current === '' || Math.abs(currentValue) < 0.001) return '0.00';
       return current;
     });
   }, [open, totalBs]);

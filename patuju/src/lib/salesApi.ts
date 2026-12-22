@@ -424,6 +424,11 @@ export async function listSales(params: SaleListParams): Promise<SaleListResult>
   };
 }
 
+export async function getSale(id: number): Promise<Sale> {
+  const { data } = await apiRequest<ApiSale>(`/v1/sales/${id}`);
+  return mapSale(data);
+}
+
 export async function quoteSale(draft: SaleDraft): Promise<SaleQuote> {
   const { data } = await apiRequest<ApiQuote>('/v1/sales/quote', {
     method: 'POST',

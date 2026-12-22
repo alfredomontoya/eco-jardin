@@ -1,5 +1,7 @@
+import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
 import {
+  Boxes,
   ChartNoAxesCombined,
   LayoutDashboard,
   Package,
@@ -9,23 +11,29 @@ import {
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
-const items: Array<{ label: string; to: string; icon: LucideIcon }> = [
-  { label: 'Inicio', to: '/', icon: LayoutDashboard },
-  { label: 'Productos', to: '/productos', icon: Package },
-  { label: 'Clientes', to: '/clientes', icon: Users },
-  { label: 'Pedidos', to: '/pedidos', icon: ShoppingBag },
-  { label: 'Reportes', to: '/reportes', icon: ChartNoAxesCombined },
-];
+type NavEntry = { label: string; to: string; icon: LucideIcon; visible: boolean };
 
 export default function MobileNavigation() {
   const pathname = useLocation().pathname;
+  const { permissions } = useAuth();
+
+  const items: NavEntry[] = [
+    { label: 'Inicio', to: '/', icon: LayoutDashboard, visible: true },
+    { label: 'Productos', to: '/productos', icon: Package, visible: true },
+    { label: 'Inventario', to: '/inventario', icon: Boxes, visible: permissions.manageSupplies },
+    { label: 'Pedidos', to: '/pedidos', icon: ShoppingBag, visible: true },
+    { label: 'Clientes', to: '/clientes', icon: Users, visible: true },
+    { label: 'Reportes', to: '/reportes', icon: ChartNoAxesCombined, visible: permissions.viewGlobalReports },
+  ].filter((item) => item.visible).slice(0, 5);
+
+  const cols = items.length <= 4 ? 'grid-cols-4' : 'grid-cols-5';
 
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-30 border-t border-[#DDDDDD] bg-white/95 px-2 py-2 backdrop-blur lg:hidden"
       aria-label="Navegación móvil principal"
     >
-      <ul className="grid grid-cols-5 gap-1">
+      <ul className={cn('grid gap-1', cols)}>
         {items.map((item) => {
           const Icon = item.icon;
           const active = item.to === '/' ? pathname === '/' : pathname.startsWith(item.to);

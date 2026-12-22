@@ -35,6 +35,7 @@ final class SupplyController extends Controller
 
                 $query->where(function ($query) use ($term): void {
                     $query->where('name', 'like', $term)
+                        ->orWhere('slug', 'like', $term)
                         ->orWhere('description', 'like', $term);
                 });
             })
@@ -64,9 +65,7 @@ final class SupplyController extends Controller
     {
         $supply = Supply::query()->create($request->validated());
 
-        return (new SupplyResource($supply->refresh()))
-            ->response()
-            ->setStatusCode(201);
+        return (new SupplyResource($supply->refresh()))->response()->setStatusCode(201);
     }
 
     public function show(Supply $supply): JsonResponse
@@ -102,6 +101,8 @@ final class SupplyController extends Controller
         /** @var User $actor */
         $actor = $request->user();
 
-        return (new SupplyResource(app(RestoreCatalogRecordAction::class)->execute($supply, $actor)))->response();
+        $supply = app(RestoreCatalogRecordAction::class)->execute($supply, $actor);
+
+        return (new SupplyResource($supply))->response();
     }
 }

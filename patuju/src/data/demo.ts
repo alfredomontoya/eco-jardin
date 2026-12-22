@@ -4,6 +4,7 @@ import type { Combo, NavItem, Order, Purchase, StockAlert, Supply } from '@/type
 export const navItems: NavItem[] = [
   { key: 'dashboard', label: 'Dashboard', href: '/', icon: 'dashboard' },
   { key: 'products', label: 'Productos', href: '/productos', icon: 'products' },
+  { key: 'inventory', label: 'Inventario', href: '/inventario', icon: 'inventory' },
   { key: 'clients', label: 'Clientes', href: '/clientes', icon: 'clients' },
   { key: 'orders', label: 'Pedidos', href: '/pedidos', icon: 'orders' },
   { key: 'reports', label: 'Reportes', href: '/reportes', icon: 'reports' },
@@ -30,9 +31,9 @@ export const demoStockAlerts: StockAlert[] = demoSupplies
   }));
 
 export const demoPurchases: Purchase[] = [
-  { id: 1, date: '2026-12-14', supplyName: 'Batido Vainilla (envase)', containers: 3, unitCostBs: 210, totalBs: 630, reference: 'F-00412', registeredBy: 'Ana María Rojas' },
-  { id: 2, date: '2026-12-10', supplyName: 'Té concentrado (envase)', containers: 2, unitCostBs: 145, totalBs: 290, reference: 'F-00403', registeredBy: 'Ana María Rojas' },
-  { id: 3, date: '2026-12-04', supplyName: 'Wafle horneado (paquete)', containers: 4, unitCostBs: 88, totalBs: 352, reference: 'F-00391', registeredBy: 'Jorge Salazar' },
+  { id: 1, supplyId: 1, supplyName: 'Batido Vainilla (envase)', yieldPerContainer: 20, quantityContainers: 3, portionsAdded: 60, unitCostBs: 210, totalCostBs: 630, purchasedAt: '2026-12-14', reference: 'F-00412', userName: 'Ana María Rojas' },
+  { id: 2, supplyId: 2, supplyName: 'Té concentrado (envase)', yieldPerContainer: 25, quantityContainers: 2, portionsAdded: 50, unitCostBs: 145, totalCostBs: 290, purchasedAt: '2026-12-10', reference: 'F-00403', userName: 'Ana María Rojas' },
+  { id: 3, supplyId: 4, supplyName: 'Wafle horneado (paquete)', yieldPerContainer: 12, quantityContainers: 4, portionsAdded: 48, unitCostBs: 88, totalCostBs: 352, purchasedAt: '2026-12-04', reference: 'F-00391', userName: 'Jorge Salazar' },
 ];
 
 export const demoCombos: Combo[] = [

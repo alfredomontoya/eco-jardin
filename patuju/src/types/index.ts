@@ -53,7 +53,7 @@ export interface NavItem {
   key: string;
   label: string;
   href: string;
-  icon: 'dashboard' | 'products' | 'clients' | 'orders' | 'reports' | 'promotions' | 'settings' | 'help';
+  icon: 'dashboard' | 'products' | 'inventory' | 'clients' | 'orders' | 'reports' | 'promotions' | 'settings' | 'help';
 }
 
 export interface Client {
@@ -153,13 +153,30 @@ export type SupplyInput = {
 
 export interface Purchase {
   id: number;
-  date: string;
+  supplyId: number;
   supplyName: string;
-  containers: number;
-  unitCostBs: number;
-  totalBs: number;
+  yieldPerContainer: number | null;
+  quantityContainers: number;
+  portionsAdded: number | null;
+  unitCostBs: number | null;
+  totalCostBs: number | null;
+  purchasedAt: string | null;
   reference: string | null;
-  registeredBy: string;
+  userName: string | null;
+}
+
+export interface InventoryMovement {
+  id: number;
+  supplyId: number;
+  supplyName: string;
+  movementType: string;
+  movementTypeLabel: string;
+  isEntry: boolean;
+  quantityPortions: number;
+  balanceAfterPortions: number;
+  reference: string | null;
+  happenedAt: string | null;
+  userName: string | null;
 }
 
 export interface StockAlert {

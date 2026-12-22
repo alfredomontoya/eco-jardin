@@ -5,14 +5,95 @@ use App\Http\Controllers\Api\V1\CashRegisterController;
 use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\ComboController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\InventoryMovementController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductVariantController;
+use App\Http\Controllers\Api\V1\PurchaseController;
 use App\Http\Controllers\Api\V1\SaleController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SupplyController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function (): void {
+$catalog = static fn () => [
+    'name' => config('app.name', 'Toborochi'),
+    'status' => 'ok',
+    'message' => 'Toborochi API. Este backend no sirve frontend; usa Patujú para la interfaz.',
+    'api_base' => url('/api/v1'),
+    'health' => url('/up'),
+    'auth' => [
+        'scheme' => 'Laravel Sanctum SPA (cookie de sesión + XSRF-TOKEN)',
+        'csrf_cookie' => url('/sanctum/csrf-cookie'),
+        'login' => url('/api/v1/auth/login'),
+        'current_session' => url('/api/v1/auth/me'),
+    ],
+    'notes' => [
+        'Las rutas marcadas con auth=true requieren sesión autenticada.',
+        'Para clientes SPA, primero pedir /sanctum/csrf-cookie y luego enviar X-XSRF-TOKEN en mutaciones.',
+        'Las respuestas JSON siguen el formato { data, meta? } cuando aplica.',
+    ],
+    'endpoints' => [
+        ['method' => 'GET', 'path' => '/api', 'auth' => false, 'description' => 'Información de la API y catálogo de métodos.'],
+        ['method' => 'GET', 'path' => '/api/v1', 'auth' => false, 'description' => 'Información de la API v1 y catálogo de métodos.'],
+        ['method' => 'POST', 'path' => '/api/v1/auth/login', 'auth' => false, 'description' => 'Inicia sesión SPA (Sanctum) y devuelve usuario + permisos.'],
+        ['method' => 'POST', 'path' => '/api/v1/auth/logout', 'auth' => true, 'description' => 'Cierra la sesión autenticada.'],
+        ['method' => 'GET', 'path' => '/api/v1/auth/me', 'auth' => true, 'description' => 'Devuelve la sesión actual y permisos.'],
+
+        ['method' => 'GET', 'path' => '/api/v1/clients', 'auth' => true, 'description' => 'Lista clientes. Query: q, status, page, per_page.'],
+        ['method' => 'POST', 'path' => '/api/v1/clients', 'auth' => true, 'description' => 'Crea un cliente.'],
+        ['method' => 'GET', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Muestra un cliente.'],
+        ['method' => 'PATCH', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Actualiza un cliente.'],
+        ['method' => 'DELETE', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Elimina (soft delete) un cliente.'],
+        ['method' => 'POST', 'path' => '/api/v1/clients/{client}/restore', 'auth' => true, 'description' => 'Restaura un cliente eliminado.'],
+
+        ['method' => 'GET', 'path' => '/api/v1/products', 'auth' => true, 'description' => 'Lista productos.'],
+        ['method' => 'POST', 'path' => '/api/v1/products', 'auth' => true, 'description' => 'Crea un producto.'],
+        ['method' => 'GET', 'path' => '/api/v1/products/{product}', 'auth' => true, 'description' => 'Muestra un producto.'],
+        ['method' => 'PATCH', 'path' => '/api/v1/products/{product}', 'auth' => true, 'description' => 'Actualiza un producto.'],
+        ['method' => 'DELETE', 'path' => '/api/v1/products/{product}', 'auth' => true, 'description' => 'Elimina (soft delete) un producto.'],
+        ['method' => 'POST', 'path' => '/api/v1/products/{product}/restore', 'auth' => true, 'description' => 'Restaura un producto eliminado.'],
+        ['method' => 'GET', 'path' => '/api/v1/products/{product}/variants', 'auth' => true, 'description' => 'Lista variantes/sabores del producto.'],
+        ['method' => 'POST', 'path' => '/api/v1/products/{product}/variants', 'auth' => true, 'description' => 'Crea una variante/sabor.'],
+        ['method' => 'PATCH', 'path' => '/api/v1/variants/{variant}', 'auth' => true, 'description' => 'Actualiza una variante/sabor.'],
+        ['method' => 'DELETE', 'path' => '/api/v1/variants/{variant}', 'auth' => true, 'description' => 'Elimina una variante/sabor.'],
+
+        ['method' => 'GET', 'path' => '/api/v1/supplies', 'auth' => true, 'description' => 'Lista insumos/envases.'],
+        ['method' => 'POST', 'path' => '/api/v1/supplies', 'auth' => true, 'description' => 'Crea un insumo/envase.'],
+        ['method' => 'PATCH', 'path' => '/api/v1/supplies/{supply}', 'auth' => true, 'description' => 'Actualiza un insumo/envase.'],
+
+        ['method' => 'GET', 'path' => '/api/v1/purchases', 'auth' => true, 'description' => 'Lista compras de envases (Admin/Propietario).'],
+        ['method' => 'POST', 'path' => '/api/v1/purchases', 'auth' => true, 'description' => 'Registra una compra e incrementa stock (transaccional).'],
+        ['method' => 'GET', 'path' => '/api/v1/inventory-movements', 'auth' => true, 'description' => 'Lista Kardex/movimientos de inventario.'],
+
+        ['method' => 'GET', 'path' => '/api/v1/combos', 'auth' => true, 'description' => 'Lista combos.'],
+        ['method' => 'POST', 'path' => '/api/v1/combos', 'auth' => true, 'description' => 'Crea un combo.'],
+        ['method' => 'GET', 'path' => '/api/v1/combos/{combo}', 'auth' => true, 'description' => 'Muestra un combo.'],
+        ['method' => 'PATCH', 'path' => '/api/v1/combos/{combo}', 'auth' => true, 'description' => 'Actualiza un combo.'],
+        ['method' => 'DELETE', 'path' => '/api/v1/combos/{combo}', 'auth' => true, 'description' => 'Elimina (soft delete) un combo.'],
+        ['method' => 'POST', 'path' => '/api/v1/combos/{combo}/restore', 'auth' => true, 'description' => 'Restaura un combo eliminado.'],
+
+        ['method' => 'GET', 'path' => '/api/v1/sales', 'auth' => true, 'description' => 'Lista ventas/pedidos. Query: q, status, date_from, date_to, page, per_page.'],
+        ['method' => 'POST', 'path' => '/api/v1/sales', 'auth' => true, 'description' => 'Crea una venta/pedido pendiente.'],
+        ['method' => 'POST', 'path' => '/api/v1/sales/quote', 'auth' => true, 'description' => 'Cotiza una venta (totales, puntos, consumo de stock).'],
+        ['method' => 'GET', 'path' => '/api/v1/sales/{sale}', 'auth' => true, 'description' => 'Muestra una venta/pedido.'],
+        ['method' => 'PATCH', 'path' => '/api/v1/sales/{sale}', 'auth' => true, 'description' => 'Actualiza una venta/pedido pendiente.'],
+        ['method' => 'POST', 'path' => '/api/v1/sales/{sale}/confirm', 'auth' => true, 'description' => 'Confirma/cobra una venta (stock, puntos, caja).'],
+        ['method' => 'POST', 'path' => '/api/v1/sales/{sale}/discard', 'auth' => true, 'description' => 'Descarta un borrador pendiente.'],
+        ['method' => 'POST', 'path' => '/api/v1/sales/{sale}/cancel', 'auth' => true, 'description' => 'Anula una venta confirmada (Admin).'],
+
+        ['method' => 'GET', 'path' => '/api/v1/cash-register/current', 'auth' => true, 'description' => 'Obtiene la caja diaria actual.'],
+        ['method' => 'POST', 'path' => '/api/v1/cash-register/open', 'auth' => true, 'description' => 'Abre la caja diaria.'],
+        ['method' => 'POST', 'path' => '/api/v1/cash-register/close', 'auth' => true, 'description' => 'Cierra la caja diaria.'],
+        ['method' => 'GET', 'path' => '/api/v1/dashboard/summary', 'auth' => true, 'description' => 'Resumen del dashboard (ventas, por hora, por vendedor, stock bajo).'],
+        ['method' => 'GET', 'path' => '/api/v1/settings/takeaway-fee', 'auth' => true, 'description' => 'Obtiene la tarifa de llevado.'],
+        ['method' => 'PUT', 'path' => '/api/v1/settings/takeaway-fee', 'auth' => true, 'description' => 'Actualiza la tarifa de llevado.'],
+    ],
+];
+
+Route::get('/', fn () => response()->json($catalog()));
+
+Route::prefix('v1')->group(function () use ($catalog): void {
+    Route::get('/', fn () => response()->json($catalog()));
+
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
 
     Route::middleware('auth:sanctum')->group(function (): void {
@@ -39,6 +120,10 @@ Route::prefix('v1')->group(function (): void {
         Route::get('supplies', [SupplyController::class, 'index'])->name('api.v1.supplies.index');
         Route::post('supplies', [SupplyController::class, 'store'])->name('api.v1.supplies.store');
         Route::patch('supplies/{supply}', [SupplyController::class, 'update'])->name('api.v1.supplies.update');
+
+        Route::get('purchases', [PurchaseController::class, 'index'])->name('api.v1.purchases.index');
+        Route::post('purchases', [PurchaseController::class, 'store'])->name('api.v1.purchases.store');
+        Route::get('inventory-movements', [InventoryMovementController::class, 'index'])->name('api.v1.inventory-movements.index');
 
         Route::apiResource('combos', ComboController::class)->names('api.v1.combos');
         Route::post('combos/{combo}/restore', [ComboController::class, 'restore'])

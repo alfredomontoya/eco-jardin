@@ -42,7 +42,7 @@ class StorePurchaseRequest extends FormRequest
             ],
             'quantity_containers' => ['required', 'integer', 'min:1', 'max:100000'],
             'unit_cost_bs' => ['required', 'numeric', 'min:0.01', 'max:99999999'],
-            'purchased_at' => ['required', 'date_format:Y-m-d'],
+            'purchased_at' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'reference' => ['nullable', 'string', 'max:255'],
         ];
     }

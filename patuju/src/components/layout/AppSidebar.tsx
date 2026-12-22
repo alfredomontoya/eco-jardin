@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
 import {
   BadgePercent,
+  Boxes,
   ChevronLeft,
   ChevronRight,
   CircleHelp,
@@ -25,6 +26,7 @@ import { useEffect, useRef } from 'react';
 const iconMap: Record<NavItem['icon'], LucideIcon> = {
   dashboard: LayoutDashboard,
   products: Package,
+  inventory: Boxes,
   clients: Users,
   orders: ShoppingBag,
   reports: ChartNoAxesCombined,
@@ -57,11 +59,17 @@ function NavLinks({
   onNavigate?: () => void;
 }) {
   const pathname = useLocation().pathname;
+  const { permissions } = useAuth();
+  const visibleItems = navItems.filter((item) => {
+    if (item.key === 'inventory') return permissions.manageSupplies;
+    if (item.key === 'reports') return permissions.viewGlobalReports;
+    return true;
+  });
 
   return (
     <nav className="mt-6 flex-1 space-y-1 overflow-y-auto px-3" aria-label="Navegación principal">
       <ul className="space-y-1">
-        {navItems.map((item) => {
+        {visibleItems.map((item) => {
           const Icon = iconMap[item.icon];
           const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
           return (
