@@ -182,6 +182,7 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
 
   const selectedProductIds = useMemo(() => new Set(items.filter((item) => item.type === 'producto').map((item) => item.productId)), [items]);
   const selectedComboIds = useMemo(() => new Set(items.filter((item) => item.type === 'combo').map((item) => item.comboId)), [items]);
+  const totalItemsCount = useMemo(() => items.reduce((sum, item) => sum + item.quantity, 0), [items]);
 
   const reportError = (error: unknown, fallback: string): void => {
     const apiError = asApiError(error);
@@ -572,26 +573,28 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
         </section>
       </div>
 
-      {(items.length > 0 || !!editingSale) && (
-        <button
-          type="button"
-          className="fixed bottom-4 right-4 z-40 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border border-[#7AC143]/30 bg-white px-4 py-3 text-left shadow-lg shadow-black/10 transition hover:bg-[#f6fbf1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7AC143] xl:hidden"
-          onClick={() => document.getElementById('pos-order-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-          aria-label={editingSale ? `Ir al detalle del pedido ${editingSale.code}` : 'Ir al detalle del nuevo pedido'}
-        >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7AC143]/15 text-[#67BC2A]">
-            <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+      <button
+        type="button"
+        className="fixed bottom-4 right-4 z-40 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border border-[#7AC143]/35 bg-white px-4 py-3 text-left shadow-lg shadow-black/10 transition hover:bg-[#f6fbf1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7AC143] xl:hidden"
+        onClick={() => document.getElementById('pos-order-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+        aria-label={editingSale ? `Ver detalle del pedido ${editingSale.code}` : 'Ver detalle del nuevo pedido'}
+      >
+        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7AC143]/15 text-[#67BC2A]">
+          <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+          <span className="absolute -right-1.5 -top-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-[#4D4D4D] px-1 text-[10px] font-bold leading-5 text-white">
+            {totalItemsCount}
           </span>
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-bold text-[#4D4D4D]">
-              {editingSale ? `Editando ${editingSale.code}` : 'Nuevo pedido'}
-            </span>
-            <span className="block truncate text-xs text-[#7a7a7a]">
-              {items.length} ítem(s) · {formatBs(quoteData?.totalBs ?? 0)} · Ver detalle
-            </span>
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-bold text-[#4D4D4D]">
+            {editingSale ? `Editando ${editingSale.code}` : 'Nuevo pedido'}
           </span>
-        </button>
-      )}
+          <span className="block truncate text-xs text-[#7a7a7a]">
+            {totalItemsCount} producto{totalItemsCount === 1 ? '' : 's'} · Total {formatBs(quoteData?.totalBs ?? items.reduce((sum, item) => sum + item.unitPriceBs * item.quantity, 0))}
+          </span>
+          <span className="block text-[11px] font-semibold text-[#67BC2A]">Ver detalle / cobrar</span>
+        </span>
+      </button>
 
       <SaleItemDialog open={dialogOpen} initialType={dialogType} products={activeProducts} combos={activeCombos} initialProductId={dialogProductId} initialComboId={dialogComboId} onClose={() => setDialogOpen(false)} onAdd={addItem} />
 

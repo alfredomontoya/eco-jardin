@@ -71,6 +71,16 @@ it('quotes a sale with takeaway and mixed flavors', function (): void {
         ->assertJsonPath('data.consumption.0.sufficient', true);
 });
 
+it('returns the configured takeaway fee setting', function (): void {
+    [$user] = array_values(array_slice(saleTestContext(), 0, 1));
+    AppSetting::setDecimal(AppSetting::TAKEAWAY_FEE, '1.50');
+
+    $this->actingAs($user)
+        ->getJson('/api/v1/settings/takeaway-fee')
+        ->assertOk()
+        ->assertJsonPath('data.takeaway_fee_bs', '1.50');
+});
+
 it('confirms a sale, discounts stock, creates ledger and stores payments', function (): void {
     ['user' => $user, 'client' => $client, 'supply' => $supply, 'product' => $product, 'batido' => $batido, 'chocolate' => $chocolate] = saleTestContext();
     AppSetting::setDecimal(AppSetting::TAKEAWAY_FEE, '1.00');
@@ -207,4 +217,3 @@ it('keeps stock movements atomic under concurrent confirms', function (): void {
     expect($statuses)->toBe([200, 409])
         ->and((string) $supply->fresh()->stock_portions)->toBe('0.00');
 });
-
