@@ -1,7 +1,11 @@
 <?php
 
-it('returns api info on root', function () {
+it('shows an informative api endpoints page on root', function () {
     $response = $this->get('/');
 
-    $response->assertOk()->assertJsonPath('status', 'ok');
+    $response->assertOk()
+        ->assertSee('Toborochi')
+        ->assertSee('API')
+        ->assertSee('/api/v1')
+        ->assertSee('/api/v1/sales');
 });
