@@ -8,6 +8,7 @@ use App\Http\Resources\AuthUserResource;
 use App\Models\AppSetting;
 use App\Models\Client;
 use App\Models\Combo;
+use App\Models\PointsCampaign;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\Supply;
@@ -57,6 +58,7 @@ final class AuthController extends Controller
         $combo = new Combo;
         $sale = new Sale;
         $setting = new AppSetting;
+        $campaign = new PointsCampaign;
 
         return response()->json([
             'data' => [
@@ -81,6 +83,7 @@ final class AuthController extends Controller
                     'cancelSales' => Gate::forUser($user)->allows('cancel-sales'),
                     'viewGlobalReports' => Gate::forUser($user)->allows('view-global-reports'),
                     'manageTakeawayFee' => Gate::forUser($user)->allows('update', $setting),
+                    'managePointsCampaign' => Gate::forUser($user)->allows('create', $campaign),
                 ],
             ],
         ]);

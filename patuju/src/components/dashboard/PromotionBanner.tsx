@@ -1,9 +1,13 @@
 import PatujuImage from '@/components/ui/PatujuImage';
+import { usePointsCampaign } from '@/hooks/usePoints';
 import { PatujuAssets } from '@/lib/assets';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function PromotionBanner() {
+  const { campaign } = usePointsCampaign();
+  const pointsActive = campaign.data?.isGeneratingPoints ?? false;
+
   return (
     <section
       className="patuju-card relative overflow-hidden bg-[#4D4D4D] text-white"
@@ -12,13 +16,15 @@ export default function PromotionBanner() {
       <div className="grid min-h-[200px] gap-0 md:grid-cols-[1fr_180px]">
         <div className="relative z-10 flex flex-col justify-center p-6 sm:p-7">
           <p className="inline-flex w-fit rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#c9eda6]">
-            Promoción activa
+            {pointsActive ? 'Promoción activa' : 'Puntos dados de baja'}
           </p>
           <h2 id="promotion-title" className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">
             Combiná batido y té botánico
           </h2>
           <p className="mt-2 max-w-lg text-sm leading-6 text-white/75">
-            Llevá el combo promocional y acumulá puntos para el sorteo de fin de campaña.
+            {pointsActive
+              ? 'Llevá el combo promocional y acumulá puntos para el sorteo de fin de campaña.'
+              : 'Las compras no acumulan puntos en este momento. Los saldos de los socios se conservan.'}
           </p>
           <Link
             to="/promociones"

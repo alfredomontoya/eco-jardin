@@ -61,6 +61,7 @@ class SaleQuoteResource extends JsonResource
             'takeaway_fee_bs' => $quote->takeawayFeeBs,
             'total_bs' => $quote->totalBs,
             'points_earned' => $quote->pointsEarned,
+            'points_promotion_active' => $quote->pointsPromotionActive,
         ];
     }
 }

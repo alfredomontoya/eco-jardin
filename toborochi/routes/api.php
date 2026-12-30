@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\ComboController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\InventoryMovementController;
+use App\Http\Controllers\Api\V1\LightOrderController;
+use App\Http\Controllers\Api\V1\PointsCampaignController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductVariantController;
 use App\Http\Controllers\Api\V1\PurchaseController;
@@ -40,7 +42,8 @@ $catalog = static fn () => [
 
         ['method' => 'GET', 'path' => '/api/v1/clients', 'auth' => true, 'description' => 'Lista clientes. Query: q, status, page, per_page.'],
         ['method' => 'POST', 'path' => '/api/v1/clients', 'auth' => true, 'description' => 'Crea un cliente.'],
-        ['method' => 'GET', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Muestra un cliente.'],
+        ['method' => 'GET', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Muestra un cliente (incluye saldo de puntos).'],
+        ['method' => 'GET', 'path' => '/api/v1/clients/{client}/point-movements', 'auth' => true, 'description' => 'Historial de movimientos de puntos del cliente (page, per_page).'],
         ['method' => 'PATCH', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Actualiza un cliente.'],
         ['method' => 'DELETE', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Elimina (soft delete) un cliente.'],
         ['method' => 'POST', 'path' => '/api/v1/clients/{client}/restore', 'auth' => true, 'description' => 'Restaura un cliente eliminado.'],
@@ -80,12 +83,21 @@ $catalog = static fn () => [
         ['method' => 'POST', 'path' => '/api/v1/sales/{sale}/discard', 'auth' => true, 'description' => 'Descarta un borrador pendiente.'],
         ['method' => 'POST', 'path' => '/api/v1/sales/{sale}/cancel', 'auth' => true, 'description' => 'Anula una venta confirmada (Admin).'],
 
+        ['method' => 'GET', 'path' => '/api/v1/light-orders/consumption', 'auth' => true, 'description' => 'Consumo agrupado por cliente/nombre y día (created_at). Query: date_from, date_to, q.'],
+        ['method' => 'POST', 'path' => '/api/v1/light-orders', 'auth' => true, 'description' => 'Crea un pedido Light pendiente y descuenta porciones al iniciar.'],
+        ['method' => 'PATCH', 'path' => '/api/v1/light-orders/{sale}', 'auth' => true, 'description' => 'Edita un pedido Light pendiente y reconcilia porciones.'],
+        ['method' => 'POST', 'path' => '/api/v1/light-orders/{sale}/confirm', 'auth' => true, 'description' => 'Cobra un pedido Light sin volver a descontar stock.'],
+        ['method' => 'POST', 'path' => '/api/v1/light-orders/{sale}/discard', 'auth' => true, 'description' => 'Descarta un pedido Light y repone las porciones.'],
+
         ['method' => 'GET', 'path' => '/api/v1/cash-register/current', 'auth' => true, 'description' => 'Obtiene la caja diaria actual.'],
         ['method' => 'POST', 'path' => '/api/v1/cash-register/open', 'auth' => true, 'description' => 'Abre la caja diaria.'],
         ['method' => 'POST', 'path' => '/api/v1/cash-register/close', 'auth' => true, 'description' => 'Cierra la caja diaria.'],
         ['method' => 'GET', 'path' => '/api/v1/dashboard/summary', 'auth' => true, 'description' => 'Resumen del dashboard (ventas, por hora, por vendedor, stock bajo).'],
         ['method' => 'GET', 'path' => '/api/v1/settings/takeaway-fee', 'auth' => true, 'description' => 'Obtiene la tarifa de llevado.'],
         ['method' => 'PUT', 'path' => '/api/v1/settings/takeaway-fee', 'auth' => true, 'description' => 'Actualiza la tarifa de llevado.'],
+        ['method' => 'GET', 'path' => '/api/v1/points-campaign', 'auth' => true, 'description' => 'Consulta la promoción de puntos vigente o la regla base.'],
+        ['method' => 'POST', 'path' => '/api/v1/points-campaign/activate', 'auth' => true, 'description' => 'Inicia o reinicia la promoción de puntos (Admin/Propietario).'],
+        ['method' => 'POST', 'path' => '/api/v1/points-campaign/deactivate', 'auth' => true, 'description' => 'Da de baja la promoción de puntos; las compras dejan de generar puntos (Admin/Propietario).'],
     ],
 ];
 
@@ -104,6 +116,8 @@ Route::prefix('v1')->group(function () use ($catalog): void {
         Route::post('clients/{client}/restore', [ClientController::class, 'restore'])
             ->name('api.v1.clients.restore')
             ->withTrashed();
+        Route::get('clients/{client}/point-movements', [ClientController::class, 'pointMovements'])
+            ->name('api.v1.clients.point-movements');
 
         Route::apiResource('products', ProductController::class)->names('api.v1.products');
         Route::post('products/{product}/restore', [ProductController::class, 'restore'])
@@ -139,6 +153,12 @@ Route::prefix('v1')->group(function () use ($catalog): void {
         Route::post('sales/{sale}/discard', [SaleController::class, 'discard'])->name('api.v1.sales.discard');
         Route::post('sales/{sale}/cancel', [SaleController::class, 'cancel'])->name('api.v1.sales.cancel');
 
+        Route::get('light-orders/consumption', [LightOrderController::class, 'consumption'])->name('api.v1.light-orders.consumption');
+        Route::post('light-orders', [LightOrderController::class, 'store'])->name('api.v1.light-orders.store');
+        Route::patch('light-orders/{sale}', [LightOrderController::class, 'update'])->name('api.v1.light-orders.update');
+        Route::post('light-orders/{sale}/confirm', [LightOrderController::class, 'confirm'])->name('api.v1.light-orders.confirm');
+        Route::post('light-orders/{sale}/discard', [LightOrderController::class, 'discard'])->name('api.v1.light-orders.discard');
+
         Route::get('cash-register/current', [CashRegisterController::class, 'current'])->name('api.v1.cash-register.current');
         Route::get('dashboard/summary', [DashboardController::class, 'summary'])->name('api.v1.dashboard.summary');
         Route::post('cash-register/open', [CashRegisterController::class, 'open'])->name('api.v1.cash-register.open');
@@ -146,5 +166,9 @@ Route::prefix('v1')->group(function () use ($catalog): void {
 
         Route::get('settings/takeaway-fee', [SettingController::class, 'showTakeawayFee'])->name('api.v1.settings.takeaway-fee.show');
         Route::put('settings/takeaway-fee', [SettingController::class, 'updateTakeawayFee'])->name('api.v1.settings.takeaway-fee.update');
+
+        Route::get('points-campaign', [PointsCampaignController::class, 'show'])->name('api.v1.points-campaign.show');
+        Route::post('points-campaign/activate', [PointsCampaignController::class, 'activate'])->name('api.v1.points-campaign.activate');
+        Route::post('points-campaign/deactivate', [PointsCampaignController::class, 'deactivate'])->name('api.v1.points-campaign.deactivate');
     });
 });

@@ -7,6 +7,7 @@ export const navItems: NavItem[] = [
   { key: 'inventory', label: 'Inventario', href: '/inventario', icon: 'inventory' },
   { key: 'clients', label: 'Clientes', href: '/clientes', icon: 'clients' },
   { key: 'orders', label: 'Pedidos', href: '/pedidos', icon: 'orders' },
+  { key: 'lightOrders', label: 'Pedidos Light', href: '/pedidos-light', icon: 'lightOrders' },
   { key: 'reports', label: 'Reportes', href: '/reportes', icon: 'reports' },
   { key: 'promotions', label: 'Promociones', href: '/promociones', icon: 'promotions' },
   { key: 'settings', label: 'Configuración', href: '/configuracion', icon: 'settings' },

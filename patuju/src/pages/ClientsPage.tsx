@@ -1,4 +1,5 @@
 import ClientFormDialog from '@/components/clients/ClientFormDialog';
+import ClientPointsDialog from '@/components/clients/ClientPointsDialog';
 import Badge from '@/components/ui/Badge';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import DataTable, { type DataTableColumn } from '@/components/ui/DataTable';
@@ -10,8 +11,9 @@ import { useAuth } from '@/context/AuthContext';
 import { useClients } from '@/hooks/useClients';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { asApiError, type ValidationErrors } from '@/lib/api';
+import { formatNumber } from '@/lib/utils';
 import type { Client, ClientInput } from '@/types';
-import { AlertCircle, Database, Pencil, Plus, RotateCcw, Search, Trash2, Users } from 'lucide-react';
+import { AlertCircle, Coins, Database, History, Pencil, Plus, RotateCcw, Search, Trash2, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 type ClientStatus = 'active' | 'trashed';
@@ -33,6 +35,7 @@ export default function ClientsPage() {
   const [editing, setEditing] = useState<Client | null>(null);
   const [formErrors, setFormErrors] = useState<ValidationErrors>({});
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const [pointsClient, setPointsClient] = useState<Client | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
 
   const debouncedSearch = useDebouncedValue(search);
@@ -80,6 +83,22 @@ export default function ClientsPage() {
         ),
       },
       {
+        key: 'points',
+        header: 'Puntos',
+        cell: (client) => (
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-semibold text-[#4f8f1f] hover:bg-[#7AC143]/12"
+            aria-label={`Ver puntos y movimientos de ${client.fullName}`}
+            title="Ver historial de puntos"
+            onClick={() => setPointsClient(client)}
+          >
+            <Coins className="h-4 w-4" aria-hidden="true" />
+            {formatNumber(client.pointsBalance ?? 0)} pts
+          </button>
+        ),
+      },
+      {
         key: 'registered',
         header: 'Registrado',
         cell: (client) => <span className="text-xs">{formatDate(client.createdAt)}</span>,
@@ -98,6 +117,15 @@ export default function ClientsPage() {
         header: 'Acciones',
         cell: (client) => (
           <div className="table-actions">
+            <button
+              type="button"
+              className="btn-icon"
+              aria-label={`Historial de puntos de ${client.fullName}`}
+              title="Historial de puntos"
+              onClick={() => setPointsClient(client)}
+            >
+              <History className="h-4 w-4" aria-hidden="true" />
+            </button>
             {status === 'active' && canUpdate && (
               <button
                 type="button"
@@ -351,6 +379,8 @@ export default function ClientsPage() {
         onClose={closeForm}
         onSave={(input) => void handleSave(input)}
       />
+
+      <ClientPointsDialog client={pointsClient} onClose={() => setPointsClient(null)} />
 
       <ConfirmDialog
         open={confirmation !== null}

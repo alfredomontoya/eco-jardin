@@ -56,7 +56,10 @@ final class SaleController extends Controller
         }
 
         $sales = Sale::query()
-            ->with(['client', 'seller'])
+            ->with([
+                'client', 'seller', 'payments',
+                'items.flavors.variant', 'items.options.product', 'items.options.variant',
+            ])
             ->withCount('items')
             ->when($status, fn ($q, string $status) => $q->where('status', $status))
             ->when($search !== '', function ($q) use ($search): void {
@@ -86,7 +89,7 @@ final class SaleController extends Controller
             $request->validated(),
             $user->id,
             $this->takeawayFeeBs(),
-        ));
+        ), $user);
 
         return (new SaleResource($sale))
             ->response()
@@ -108,7 +111,7 @@ final class SaleController extends Controller
             $request->validated(),
             $user->id,
             $this->takeawayFeeBs(),
-        ));
+        ), $user);
 
         return new SaleResource($updated);
     }
@@ -142,7 +145,9 @@ final class SaleController extends Controller
 
     public function discard(DiscardSaleRequest $request, Sale $sale, DiscardSaleAction $action): SaleResource
     {
-        $discarded = $action->execute($sale);
+        /** @var User $user */
+        $user = $request->user();
+        $discarded = $action->execute($sale, $user);
 
         return new SaleResource($discarded);
     }
@@ -161,7 +166,3 @@ final class SaleController extends Controller
         return AppSetting::getDecimal(AppSetting::TAKEAWAY_FEE, '0.00');
     }
 }
-
-
-
-

@@ -67,54 +67,56 @@ final class ConfirmSaleAction
 
             $cashSession = $this->cashRegister->execute($actor);
 
-            $insufficient = [];
-            $supplies = [];
+            if ($locked->stock_deducted_at === null) {
+                $insufficient = [];
+                $supplies = [];
 
-            foreach ($quote->consumption as $consumption) {
-                $supply = Supply::query()->whereKey($consumption->supplyId)->lockForUpdate()->firstOrFail();
-                $supplies[$supply->id] = $supply;
+                foreach ($quote->consumption as $consumption) {
+                    $supply = Supply::query()->whereKey($consumption->supplyId)->lockForUpdate()->firstOrFail();
+                    $supplies[$supply->id] = $supply;
 
-                $balance = (string) $supply->stock_portions;
-                $next = bcsub($balance, $consumption->quantityPortions, 2);
+                    $balance = (string) $supply->stock_portions;
+                    $next = bcsub($balance, $consumption->quantityPortions, 2);
 
-                if (bccomp($next, '0', 2) === -1) {
-                    $insufficient[] = [
+                    if (bccomp($next, '0', 2) === -1) {
+                        $insufficient[] = [
+                            'supply_id' => $supply->id,
+                            'supply_name' => $supply->name,
+                            'available_portions' => $balance,
+                            'required_portions' => $consumption->quantityPortions,
+                        ];
+                    }
+                }
+
+                if ($insufficient !== []) {
+                    throw new InsufficientStockException($insufficient);
+                }
+
+                foreach ($quote->consumption as $consumption) {
+                    $supply = $supplies[$consumption->supplyId];
+                    $balanceBefore = (string) $supply->stock_portions;
+                    $balanceAfter = bcsub($balanceBefore, $consumption->quantityPortions, 2);
+
+                    $supply->stock_portions = $balanceAfter;
+                    $supply->save();
+
+                    InventoryMovement::query()->create([
                         'supply_id' => $supply->id,
-                        'supply_name' => $supply->name,
-                        'available_portions' => $balance,
-                        'required_portions' => $consumption->quantityPortions,
-                    ];
+                        'purchase_id' => null,
+                        'sale_id' => $locked->id,
+                        'user_id' => $actor->id,
+                        'movement_type' => InventoryMovementType::Venta,
+                        'quantity_portions' => '-'.$consumption->quantityPortions,
+                        'balance_after_portions' => $balanceAfter,
+                        'reference' => $locked->code,
+                        'notes' => 'Descuento automático por confirmación de venta.',
+                        'happened_at' => now(),
+                    ]);
                 }
             }
 
-            if ($insufficient !== []) {
-                throw new InsufficientStockException($insufficient);
-            }
-
-            foreach ($quote->consumption as $consumption) {
-                $supply = $supplies[$consumption->supplyId];
-                $balanceBefore = (string) $supply->stock_portions;
-                $balanceAfter = bcsub($balanceBefore, $consumption->quantityPortions, 2);
-
-                $supply->stock_portions = $balanceAfter;
-                $supply->save();
-
-                InventoryMovement::query()->create([
-                    'supply_id' => $supply->id,
-                    'purchase_id' => null,
-                    'sale_id' => $locked->id,
-                    'user_id' => $actor->id,
-                    'movement_type' => InventoryMovementType::Venta,
-                    'quantity_portions' => '-'.$consumption->quantityPortions,
-                    'balance_after_portions' => $balanceAfter,
-                    'reference' => $locked->code,
-                    'notes' => 'Descuento automático por confirmación de venta.',
-                    'happened_at' => now(),
-                ]);
-            }
-
             $pointsEarned = '0.00';
-            if ($locked->client_id) {
+            if ($locked->client_id && bccomp($quote->pointsEarned, '0.00', 2) > 0) {
                 $client = Client::query()->whereKey($locked->client_id)->lockForUpdate()->firstOrFail();
                 $balanceBefore = (string) $client->points_balance;
                 $balanceAfter = bcadd($balanceBefore, $quote->pointsEarned, 2);

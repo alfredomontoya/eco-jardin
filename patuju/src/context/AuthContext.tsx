@@ -43,6 +43,7 @@ const EMPTY_PERMISSIONS: AppPermissions = {
   discardSales: false,
   cancelSales: false,
   manageTakeawayFee: false,
+  managePointsCampaign: false,
   viewGlobalReports: false,
 };
 

@@ -69,7 +69,7 @@ type ApiSalePayment = {
   amount_bs: string | number;
 };
 
-type ApiSale = {
+export type ApiSale = {
   id: number;
   code: string;
   client_id: number | null;
@@ -87,7 +87,10 @@ type ApiSale = {
   paid_total_bs?: string | number;
   change_bs?: string | number;
   points_earned: string;
+  client_points_balance?: string | null;
   confirmed_at: string | null;
+  stock_deducted_at?: string | null;
+  stock_deducted?: boolean;
   discarded_at: string | null;
   canceled_at: string | null;
   created_at: string | null;
@@ -135,6 +138,7 @@ type ApiQuote = {
   takeaway_fee_bs: string;
   total_bs: string;
   points_earned: string;
+  points_promotion_active?: boolean;
 };
 
 type ApiCashRegister = {
@@ -224,7 +228,7 @@ function mapPayment(resource: ApiSalePayment): SalePayment {
   };
 }
 
-function mapSale(resource: ApiSale): Sale {
+export function mapSale(resource: ApiSale): Sale {
   return {
     id: resource.id,
     code: resource.code,
@@ -253,7 +257,13 @@ function mapSale(resource: ApiSale): Sale {
     paidTotalBs: toNumber(resource.paid_total_bs),
     changeBs: toNumber(resource.change_bs),
     pointsEarned: toNumber(resource.points_earned),
+    clientPointsBalance:
+      resource.client_points_balance === null || resource.client_points_balance === undefined
+        ? null
+        : toNumber(resource.client_points_balance),
     confirmedAt: resource.confirmed_at,
+    stockDeductedAt: resource.stock_deducted_at ?? null,
+    stockDeducted: Boolean(resource.stock_deducted ?? resource.stock_deducted_at),
     discardedAt: resource.discarded_at,
     canceledAt: resource.canceled_at,
     createdAt: resource.created_at,
@@ -305,6 +315,7 @@ function mapQuote(resource: ApiQuote): SaleQuote {
     takeawayFeeBs: toNumber(resource.takeaway_fee_bs),
     totalBs: toNumber(resource.total_bs),
     pointsEarned: toNumber(resource.points_earned),
+    pointsPromotionActive: resource.points_promotion_active ?? true,
   };
 }
 
@@ -327,7 +338,7 @@ function mapCashRegister(resource: ApiCashRegister): CashRegisterSession {
   };
 }
 
-function toRequestBody(draft: SaleDraft): Record<string, unknown> {
+export function toRequestBody(draft: SaleDraft): Record<string, unknown> {
   const client =
     draft.client.kind === 'existing'
       ? { client_id: draft.client.clientId, customer_name: null }

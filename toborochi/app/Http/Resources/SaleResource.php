@@ -32,7 +32,12 @@ class SaleResource extends JsonResource
             'paid_total_bs' => (string) $this->paid_total_bs,
             'change_bs' => (string) $this->change_bs,
             'points_earned' => (string) $this->points_earned,
+            'client_points_balance' => $this->whenLoaded('client', fn () => $this->client !== null
+                ? (string) $this->client->points_balance
+                : null),
             'confirmed_at' => $this->confirmed_at?->toISOString(),
+            'stock_deducted_at' => $this->stock_deducted_at?->toISOString(),
+            'stock_deducted' => $this->stock_deducted_at !== null,
             'discarded_at' => $this->discarded_at?->toISOString(),
             'canceled_at' => $this->canceled_at?->toISOString(),
             'created_at' => $this->created_at?->toISOString(),

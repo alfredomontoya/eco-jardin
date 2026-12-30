@@ -43,6 +43,7 @@ export default function SettingsPage() {
     { label: 'Descartar borradores', allowed: authPermissions.discardSales },
     { label: 'Anular ventas', allowed: authPermissions.cancelSales },
     { label: 'Configurar tarifa de llevado', allowed: authPermissions.manageTakeawayFee },
+    { label: 'Gestionar promoción de puntos', allowed: authPermissions.managePointsCampaign },
     { label: 'Gestionar inventario', allowed: user.canManageInventory },
     { label: 'Ver costos de compras', allowed: user.canViewInventoryCosts },
   ];

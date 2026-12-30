@@ -5,7 +5,7 @@ import type { SalePaymentInput, SaleQuote } from '@/types';
 import { CircleAlert, LogIn } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 
-type CheckoutItem = {
+export type CheckoutItem = {
   key: string;
   name: string;
   detail: string;
@@ -15,6 +15,8 @@ type CheckoutItem = {
 
 type Props = {
   open: boolean;
+  title?: string;
+  showTakeawayToggle?: boolean;
   saleCode?: string | null;
   quote: SaleQuote | null;
   items: CheckoutItem[];
@@ -32,6 +34,8 @@ type Props = {
 
 export default function ConfirmSaleDialog({
   open,
+  title = 'Cobrar y confirmar venta',
+  showTakeawayToggle = true,
   saleCode,
   quote,
   items,
@@ -110,7 +114,7 @@ export default function ConfirmSaleDialog({
     <dialog ref={dialogRef} aria-labelledby={titleId} onClose={onClose} className="wide">
       <form className="dialog-form p-5 sm:p-6" onSubmit={handleSubmit}>
         <h2 id={titleId} className="text-lg font-bold text-[#4D4D4D]">
-          Cobrar y confirmar venta{saleCode ? ` (${saleCode})` : ''}
+          {title}{saleCode ? ` (${saleCode})` : ''}
         </h2>
         <p className="mt-1 text-sm text-[#7a7a7a]">
           Revisa el resumen y registra el pago real (QR, efectivo o mixto).
@@ -123,18 +127,20 @@ export default function ConfirmSaleDialog({
               {quoteLoading && <span className="text-xs text-[#7a7a7a]" aria-live="polite">Actualizando...</span>}
             </div>
 
-            <label className="mt-4 flex min-h-11 items-center justify-between gap-3 text-sm">
-              <span>
-                <span className="block font-semibold text-[#4D4D4D]">Para llevar</span>
-                <span className="block text-xs text-[#7a7a7a]">Agrega {formatBs(Number(takeawayFeeBs))} por venta; no genera puntos.</span>
-              </span>
-              <input
-                type="checkbox"
-                checked={isTakeaway}
-                onChange={(event) => onToggleTakeaway(event.target.checked)}
-                aria-label="La venta es para llevar"
-              />
-            </label>
+            {showTakeawayToggle && (
+              <label className="mt-4 flex min-h-11 items-center justify-between gap-3 text-sm">
+                <span>
+                  <span className="block font-semibold text-[#4D4D4D]">Para llevar</span>
+                  <span className="block text-xs text-[#7a7a7a]">Agrega {formatBs(Number(takeawayFeeBs))} por venta.</span>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={isTakeaway}
+                  onChange={(event) => onToggleTakeaway(event.target.checked)}
+                  aria-label="La venta es para llevar"
+                />
+              </label>
+            )}
 
             {quoteError && (
               <div className="mt-4 rounded-xl border border-[#DDDDDD] bg-white p-3 text-sm text-[#8c3535]" role="alert">
@@ -171,6 +177,11 @@ export default function ConfirmSaleDialog({
                   <div className="flex items-center justify-between gap-3 border-t border-[#DDDDDD] pt-2"><dt className="font-semibold text-[#4D4D4D]">Total</dt><dd className="text-lg font-bold text-[#4D4D4D]">{formatBs(quote.totalBs)}</dd></div>
                   <div className="flex items-center justify-between gap-3"><dt className="text-[#7a7a7a]">Puntos a acumular</dt><dd className="font-semibold text-[#4f8f1f]">{formatNumber(quote.pointsEarned)} pts</dd></div>
                 </dl>
+                {!quote.pointsPromotionActive && (
+                  <p className="mt-2 text-xs text-[#8c3535]" role="status">
+                    La promoción de puntos está dada de baja: esta compra no genera puntos.
+                  </p>
+                )}
 
                 <h4 className="mt-5 text-xs font-semibold uppercase tracking-wide text-[#7a7a7a]">Consumo proyectado</h4>
                 {quote.consumption.length === 0 ? (

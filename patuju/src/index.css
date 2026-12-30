@@ -589,3 +589,801 @@ dialog.drawer[open] {
     color: #333 !important;
   }
 }
+
+/* ============================================================
+   Pedidos Light: matriz cliente × día, lista compacta y panel
+   ============================================================ */
+.light-toolbar {
+  container: light-toolbar / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+.light-toolbar-button {
+  display: inline-flex;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid #dddddd;
+  border-radius: 0.625rem;
+  padding: 0 0.75rem;
+  background: #fff;
+  color: #4d4d4d;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+.light-toolbar-button:hover {
+  background: #f7f8f6;
+  border-color: #c7c7c7;
+}
+.light-toolbar-button-active,
+.light-toolbar-button-active:hover {
+  border-color: #67bc2a;
+  background: #f1f9e9;
+  color: #3f7d17;
+}
+
+.light-date-wrap {
+  position: relative;
+}
+.light-date-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.light-calendar-panel {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-start: 0;
+  z-index: 30;
+  inline-size: min(22rem, calc(100vw - 2rem));
+  border: 1px solid #dddddd;
+  border-radius: 0.875rem;
+  padding: 0.75rem;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.12);
+}
+.light-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.light-cal-nav {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border-radius: 0.5rem;
+}
+.light-calendar-hint {
+  margin-block: 0.5rem 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #7a7a7a;
+  text-align: center;
+}
+.light-calendar-grid {
+  display: grid;
+  gap: 0.125rem;
+}
+.light-calendar-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.125rem;
+}
+.light-cal-weekday {
+  display: grid;
+  place-items: center;
+  min-block-size: 1.75rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: #7a7a7a;
+}
+.light-cal-cell {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+}
+.light-cal-day {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: 44px;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #4d4d4d;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.light-cal-day:hover:not(:disabled) {
+  border-color: #b7d89a;
+  background: #f6fbf1;
+}
+.light-cal-day:disabled {
+  color: #c7c7c7;
+  cursor: not-allowed;
+}
+.light-cal-day-range {
+  background: #eaf6de;
+  border-radius: 0;
+}
+.light-cal-day-preview {
+  background: #f1f9e9;
+  border-radius: 0;
+}
+.light-cal-day-edge,
+.light-cal-day-edge:hover:not(:disabled) {
+  border-color: #67bc2a;
+  background: #67bc2a;
+  color: #fff;
+  font-weight: 700;
+  border-radius: 0.5rem;
+}
+.light-cal-day-today:not(.light-cal-day-edge) {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.light-search {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+.light-search-field {
+  min-inline-size: 0;
+}
+.light-search-input {
+  width: auto;
+  field-sizing: content;
+  min-inline-size: 14ch;
+  max-inline-size: 28ch;
+  min-block-size: 44px;
+  font-size: 0.8125rem;
+}
+.light-view-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-inline-start: auto;
+}
+
+.light-totals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+}
+
+.light-workspace {
+  display: grid;
+  gap: 1rem;
+}
+.light-workspace-help {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+@media (min-width: 1280px) {
+  .light-workspace-detail {
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 26rem);
+    align-items: start;
+  }
+}
+@media (max-width: 1279px) {
+  .light-workspace-detail .light-browse {
+    display: none;
+  }
+  .light-workspace-help {
+    display: none;
+  }
+}
+
+@container light-toolbar (max-width: 480px) {
+  .light-date-trigger {
+    inline-size: 100%;
+    justify-content: flex-start;
+  }
+  .light-search-open {
+    flex: 1 1 100%;
+  }
+  .light-search-open .light-search-field {
+    flex: 1 1 auto;
+  }
+  .light-search-open .light-search-input {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+  .light-view-group {
+    margin-inline-start: 0;
+  }
+}
+
+.light-matrix-region {
+  container-type: inline-size;
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 72vh);
+  scrollbar-gutter: stable;
+}
+.light-matrix {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8125rem;
+}
+.light-matrix thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: #f7f8f6;
+}
+.light-matrix th,
+.light-matrix td {
+  padding: 0.5rem 0.625rem;
+  border-block-end: 1px solid #eeeeee;
+  text-align: center;
+  vertical-align: middle;
+}
+.light-matrix thead th {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #6f6f6f;
+  white-space: nowrap;
+}
+.light-matrix-client-col {
+  min-inline-size: 11rem;
+}
+.light-matrix-summary-col,
+.light-matrix tbody td:last-child {
+  border-inline-start: 1px solid #e5e5e5;
+  min-inline-size: 8.5rem;
+}
+.light-matrix tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: #fff;
+  text-align: left;
+}
+.light-matrix tbody tr:hover th,
+.light-matrix tbody tr:hover td {
+  background: #fafcf8;
+}
+.light-row-active th,
+.light-row-active td {
+  background: #f6fbf1 !important;
+}
+.light-cell-active {
+  outline: 2px solid #7ac143;
+  outline-offset: -2px;
+}
+.light-client-button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  gap: 0.125rem;
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.375rem;
+  background: transparent;
+  text-align: left;
+  color: #4d4d4d;
+  cursor: pointer;
+}
+.light-client-button:hover {
+  background: rgb(122 193 67 / 0.1);
+}
+.light-client-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #4d4d4d;
+}
+.light-client-sub {
+  font-size: 0.6875rem;
+  color: #7a7a7a;
+}
+.light-cell-button {
+  display: flex;
+  min-height: 44px;
+  min-width: 6.5rem;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  border: 1px solid transparent;
+  border-radius: 0.625rem;
+  padding: 0.25rem 0.375rem;
+  background: transparent;
+  cursor: pointer;
+}
+.light-cell-button:hover {
+  border-color: #b7d89a;
+  background: #fff;
+}
+.light-summary-button {
+  border-color: #dddddd;
+  background: #f7f8f6;
+}
+.light-cell-empty {
+  color: #c7c7c7;
+}
+.light-total {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #4d4d4d;
+  white-space: nowrap;
+}
+.light-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+}
+.light-chips .pill {
+  padding: 0.0625rem 0.375rem;
+  font-size: 0.625rem;
+  line-height: 1.25;
+}
+
+@container (max-width: 640px) {
+  .light-matrix,
+  .light-matrix tbody,
+  .light-matrix tr,
+  .light-matrix th,
+  .light-matrix td {
+    display: block;
+  }
+  .light-matrix thead {
+    display: none;
+  }
+  .light-matrix tbody tr {
+    margin-block-end: 0.75rem;
+    border: 1px solid #dddddd;
+    border-radius: 0.875rem;
+    padding: 0.375rem 0;
+  }
+  .light-matrix tbody th,
+  .light-matrix td {
+    position: static;
+    border: 0;
+    padding: 0.375rem 0.75rem;
+    text-align: left;
+  }
+  .light-matrix tbody td:last-child {
+    border-inline-start: 0;
+  }
+  .light-matrix td::before {
+    content: attr(data-label);
+    display: block;
+    margin-block-end: 0.125rem;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #7a7a7a;
+  }
+  .light-cell-button {
+    min-height: 44px;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+.light-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.light-list-item {
+  overflow: hidden;
+  border: 1px solid #dddddd;
+  border-radius: 0.875rem;
+  background: #fff;
+}
+.light-list-main {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding: 0.5rem 0.75rem;
+}
+.light-list-main .light-client-button {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.light-list-numbers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+  flex-shrink: 0;
+}
+.light-list-days {
+  margin: 0;
+  padding: 0.25rem 0.75rem 0.5rem 3.5rem;
+  list-style: none;
+  border-block-start: 1px solid #eeeeee;
+  background: #fafaf8;
+}
+.light-day-button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.light-day-button:hover {
+  background: rgb(122 193 67 / 0.1);
+}
+
+.light-panel {
+  display: flex;
+  flex-direction: column;
+}
+.light-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1rem 0.75rem;
+  border-block-end: 1px solid #eeeeee;
+}
+.light-panel-summary {
+  padding: 0.75rem 1rem;
+  border-block-end: 1px solid #eeeeee;
+  background: #fafaf8;
+}
+.light-panel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+.light-new-button,
+.light-mini-button {
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+}
+.light-mini-button {
+  padding: 0.25rem 0.625rem;
+  font-size: 0.75rem;
+}
+.light-panel-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1rem 1rem;
+}
+.light-order-card {
+  border: 1px solid #dddddd;
+  border-radius: 0.875rem;
+  padding: 0.75rem;
+  background: #fff;
+}
+
+@media (min-width: 1280px) {
+  .light-panel {
+    position: sticky;
+    inset-block-start: 1rem;
+    max-block-size: calc(100dvh - 2rem);
+  }
+}
+
+/* ============================================================
+   Editor de pedido Light: cliente con autocompletado, grid y resumen
+   ============================================================ */
+.light-combobox {
+  position: relative;
+}
+.light-combobox-field {
+  position: relative;
+}
+.light-combobox-input {
+  padding-inline-end: 3rem;
+}
+.light-combobox-clear {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0.25rem;
+  transform: translateY(-50%);
+  min-width: 40px;
+  min-height: 40px;
+  border-color: transparent;
+  background: transparent;
+}
+.light-combobox-hint {
+  margin-block-start: 0.375rem;
+  font-size: 0.6875rem;
+  color: #7a7a7a;
+}
+.light-combobox-list {
+  margin-block-start: 0.375rem;
+  max-block-size: 14rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #dddddd;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+}
+.light-combobox-option {
+  display: flex;
+  min-block-size: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  cursor: pointer;
+}
+.light-combobox-option + .light-combobox-option {
+  border-block-start: 1px solid #f0f0f0;
+}
+.light-combobox-option:hover,
+.light-combobox-option-active {
+  background: #f1f9e9;
+}
+.light-combobox-option-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+.light-combobox-nick {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #3f7d17;
+}
+.light-combobox-name {
+  font-size: 0.75rem;
+  color: #7a7a7a;
+}
+
+.light-product-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.light-product-section .light-search-open {
+  flex: 1 1 100%;
+}
+.light-product-section .light-search-input {
+  inline-size: 100%;
+  min-inline-size: 12ch;
+  max-inline-size: none;
+}
+.light-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+  max-block-size: 18rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+  scrollbar-gutter: stable;
+}
+.light-product-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-block-size: 8rem;
+  border: 1px solid #dddddd;
+  border-radius: 0.75rem;
+  padding: 0.625rem;
+  background: #fff;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+.light-product-card:hover {
+  border-color: #67bc2a;
+  background: #f7fbf3;
+}
+.light-product-card-selected {
+  border-color: #67bc2a;
+  background: #f1f9e9;
+}
+.light-product-card-media {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #f3f3f3;
+}
+.light-product-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-inline-size: 0;
+  margin-block-start: auto;
+}
+.light-product-card-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #4d4d4d;
+  line-height: 1.25;
+}
+.light-product-card-sub {
+  overflow: hidden;
+  font-size: 0.6875rem;
+  color: #7a7a7a;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.light-product-card-price {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #3f7d17;
+}
+.light-product-card-count {
+  position: absolute;
+  inset-block-start: 0.375rem;
+  inset-inline-end: 0.375rem;
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.375rem;
+  min-block-size: 1.375rem;
+  border-radius: 999px;
+  padding: 0 0.25rem;
+  background: #67bc2a;
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+.light-product-empty {
+  margin-block-start: 0.75rem;
+  padding-block: 1.5rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: #7a7a7a;
+}
+.light-product-config {
+  margin-block-start: 0.75rem;
+  border: 1px solid #b7d89a;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  background: #f7fbf3;
+}
+.light-product-config-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.light-product-price {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #3f7d17;
+}
+.light-product-config-group {
+  margin-block-start: 0.625rem;
+  padding: 0;
+  border: 0;
+}
+.light-product-config-legend {
+  margin-block-end: 0.375rem;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #4d4d4d;
+}
+.light-product-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.light-product-option {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid #dddddd;
+  border-radius: 0.625rem;
+  padding: 0.25rem 0.625rem;
+  background: #fff;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.light-product-option-active {
+  border-color: #67bc2a;
+  background: #f1f9e9;
+  font-weight: 600;
+}
+.light-product-config-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+.light-quantity-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-inline-end: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.light-quantity-field .field-control {
+  inline-size: 5rem;
+}
+
+.light-editor-summary {
+  border: 1px solid #dddddd;
+  border-radius: 0.875rem;
+  padding: 1rem;
+  background: #fafaf8;
+}
+.light-editor-summary-empty {
+  margin-block-start: 0.75rem;
+  padding-block: 1.5rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: #7a7a7a;
+}
+.light-editor-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+  max-block-size: 20rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.light-editor-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border: 1px solid #dddddd;
+  border-radius: 0.75rem;
+  padding: 0.625rem;
+  background: #fff;
+}
+.light-editor-totals {
+  display: grid;
+  gap: 0.375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light-product-card {
+    transition: none;
+  }
+}

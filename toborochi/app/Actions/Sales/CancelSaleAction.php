@@ -2,20 +2,20 @@
 
 namespace App\Actions\Sales;
 
-use App\Enums\InventoryMovementType;
+use App\Actions\Inventory\DeductSaleStockAction;
 use App\Enums\PointMovementType;
 use App\Enums\SaleStatus;
 use App\Exceptions\InvalidSaleStateException;
 use App\Models\Client;
-use App\Models\InventoryMovement;
 use App\Models\PointMovement;
 use App\Models\Sale;
-use App\Models\Supply;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 final class CancelSaleAction
 {
+    public function __construct(private readonly DeductSaleStockAction $stock) {}
+
     public function execute(Sale $sale, User $actor): Sale
     {
         return DB::transaction(function () use ($sale, $actor): Sale {
@@ -25,49 +25,7 @@ final class CancelSaleAction
                 throw new InvalidSaleStateException('Solo se puede anular una venta confirmada.');
             }
 
-            $movements = InventoryMovement::query()
-                ->where('sale_id', $locked->id)
-                ->where('movement_type', InventoryMovementType::Venta)
-                ->get();
-
-            $supplyIds = $movements
-                ->map(static fn (InventoryMovement $movement): int => (int) $movement->supply_id)
-                ->unique()
-                ->all();
-
-            $supplies = Supply::query()
-                ->whereIn('id', $supplyIds)
-                ->lockForUpdate()
-                ->get()
-                ->keyBy('id');
-
-            foreach ($movements as $movement) {
-                $supply = $supplies->get($movement->supply_id);
-
-                if (! $supply) {
-                    continue;
-                }
-
-                $balanceBefore = (string) $supply->stock_portions;
-                $returned = ltrim((string) $movement->quantity_portions, '-');
-                $balanceAfter = bcadd($balanceBefore, $returned, 2);
-
-                $supply->stock_portions = $balanceAfter;
-                $supply->save();
-
-                InventoryMovement::query()->create([
-                    'supply_id' => $supply->id,
-                    'purchase_id' => null,
-                    'sale_id' => $locked->id,
-                    'user_id' => $actor->id,
-                    'movement_type' => InventoryMovementType::Devolucion,
-                    'quantity_portions' => $returned,
-                    'balance_after_portions' => $balanceAfter,
-                    'reference' => $locked->code,
-                    'notes' => 'Reverso de inventario por anulación de venta.',
-                    'happened_at' => now(),
-                ]);
-            }
+            $this->stock->restore($locked, $actor, 'Reverso de inventario por anulación de venta.');
 
             $earned = (string) $locked->points_earned;
             if (bccomp($earned, '0.00', 2) === 1 && $locked->client_id) {
@@ -98,6 +56,3 @@ final class CancelSaleAction
         });
     }
 }
-
-
-

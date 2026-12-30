@@ -103,7 +103,18 @@ export default function SaleReceiptDialog({ sale, onClose }: Props) {
                   </div>
                 ))}
                 <div className="flex items-center justify-between gap-3"><dt className="text-[#6f6f6f]">Cambio</dt><dd className="font-medium">{formatBs(sale.changeBs)}</dd></div>
-                <div className="flex items-center justify-between gap-3"><dt className="text-[#6f6f6f]">Puntos acumulados</dt><dd className="font-medium">{formatNumber(sale.pointsEarned)} pts</dd></div>
+                <div className="flex items-center justify-between gap-3 border-t border-dashed border-[#CCCCCC] pt-2">
+                  <dt className="font-semibold text-[#4D4D4D]">Puntos generados en esta venta</dt>
+                  <dd className="font-bold text-[#4f8f1f]">{formatNumber(sale.pointsEarned)} pts</dd>
+                </div>
+                {sale.client ? (
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-[#6f6f6f]">Saldo acumulado del cliente</dt>
+                    <dd className="font-semibold">{formatNumber(sale.clientPointsBalance ?? sale.client.pointsBalance)} pts</dd>
+                  </div>
+                ) : (
+                  <p className="pt-1 text-[11px] text-[#6f6f6f]">Venta sin cliente registrado: no acumula puntos.</p>
+                )}
               </dl>
 
               <p className="mt-4 border-t border-dashed border-[#CCCCCC] pt-3 text-center text-[11px] text-[#6f6f6f]">

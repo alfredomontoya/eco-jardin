@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'code', 'client_id', 'customer_name', 'user_id', 'cash_register_session_id', 'status', 'is_takeaway',
     'takeaway_fee_bs', 'subtotal_bs', 'total_bs', 'paid_total_bs', 'change_bs', 'points_earned',
-    'confirmed_at', 'discarded_at', 'canceled_at',
+    'confirmed_at', 'stock_deducted_at', 'discarded_at', 'canceled_at',
 ])]
 class Sale extends Model
 {
@@ -32,6 +32,7 @@ class Sale extends Model
             'change_bs' => 'decimal:2',
             'points_earned' => 'decimal:2',
             'confirmed_at' => 'datetime',
+            'stock_deducted_at' => 'datetime',
             'discarded_at' => 'datetime',
             'canceled_at' => 'datetime',
         ];

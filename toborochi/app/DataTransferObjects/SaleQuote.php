@@ -15,5 +15,6 @@ final readonly class SaleQuote
         public string $takeawayFeeBs,
         public string $totalBs,
         public string $pointsEarned,
+        public bool $pointsPromotionActive,
     ) {}
 }

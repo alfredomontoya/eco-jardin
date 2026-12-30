@@ -4,6 +4,7 @@ import ClientsPage from '@/pages/ClientsPage';
 import DashboardPage from '@/pages/DashboardPage';
 import HelpPage from '@/pages/HelpPage';
 import InventoryPage from '@/pages/InventoryPage';
+import LightOrdersPage from '@/pages/LightOrdersPage';
 import LoginPage from '@/pages/LoginPage';
 import OrderEditorPage from '@/pages/OrderEditorPage';
 import OrdersPage from '@/pages/OrdersPage';
@@ -51,6 +52,7 @@ export default function App() {
         <Route path="/pedidos" element={<OrdersPage />} />
         <Route path="/pedidos/nuevo" element={<OrderEditorPage />} />
         <Route path="/pedidos/:saleId/editar" element={<OrderEditorPage />} />
+        <Route path="/pedidos-light" element={<LightOrdersPage />} />
         <Route path="/reportes" element={<ReportsPage />} />
         <Route path="/promociones" element={<PromotionsPage />} />
         <Route path="/configuracion" element={<SettingsPage />} />

@@ -13,7 +13,8 @@ Route::get('/', function () {
 
         ['method' => 'GET', 'path' => '/api/v1/clients', 'auth' => true, 'description' => 'Lista clientes (filtros: q, status, page, per_page).'],
         ['method' => 'POST', 'path' => '/api/v1/clients', 'auth' => true, 'description' => 'Crea un cliente.'],
-        ['method' => 'GET', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Muestra un cliente.'],
+        ['method' => 'GET', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Muestra un cliente (incluye saldo de puntos).'],
+        ['method' => 'GET', 'path' => '/api/v1/clients/{client}/point-movements', 'auth' => true, 'description' => 'Historial de movimientos de puntos del cliente (page, per_page).'],
         ['method' => 'PATCH', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Actualiza un cliente.'],
         ['method' => 'DELETE', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Elimina (soft delete) un cliente.'],
         ['method' => 'POST', 'path' => '/api/v1/clients/{client}/restore', 'auth' => true, 'description' => 'Restaura un cliente eliminado.'],
@@ -59,6 +60,9 @@ Route::get('/', function () {
         ['method' => 'GET', 'path' => '/api/v1/dashboard/summary', 'auth' => true, 'description' => 'Resumen del dashboard (ventas, por hora, por vendedor, stock bajo).'],
         ['method' => 'GET', 'path' => '/api/v1/settings/takeaway-fee', 'auth' => true, 'description' => 'Obtiene la tarifa de llevado.'],
         ['method' => 'PUT', 'path' => '/api/v1/settings/takeaway-fee', 'auth' => true, 'description' => 'Actualiza la tarifa de llevado.'],
+        ['method' => 'GET', 'path' => '/api/v1/points-campaign', 'auth' => true, 'description' => 'Consulta la promoción de puntos vigente o la regla base.'],
+        ['method' => 'POST', 'path' => '/api/v1/points-campaign/activate', 'auth' => true, 'description' => 'Inicia o reinicia la promoción de puntos (Admin/Propietario).'],
+        ['method' => 'POST', 'path' => '/api/v1/points-campaign/deactivate', 'auth' => true, 'description' => 'Da de baja la promoción de puntos; las compras dejan de generar puntos (Admin/Propietario).'],
     ];
 
     $groups = [];
@@ -73,7 +77,7 @@ Route::get('/', function () {
             str_starts_with($endpoint['path'], '/api/v1/sales') => 'Ventas / pedidos',
             str_starts_with($endpoint['path'], '/api/v1/cash-register') => 'Caja',
             str_starts_with($endpoint['path'], '/api/v1/dashboard') => 'Dashboard',
-            str_starts_with($endpoint['path'], '/api/v1/settings') => 'Configuración',
+            str_starts_with($endpoint['path'], '/api/v1/settings') || str_starts_with($endpoint['path'], '/api/v1/points-campaign') => 'Configuración',
             default => 'General',
         };
         $groups[$group][] = $endpoint;

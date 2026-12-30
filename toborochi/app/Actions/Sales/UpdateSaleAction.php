@@ -3,10 +3,12 @@
 namespace App\Actions\Sales;
 
 use App\Actions\Clients\CreateClientFromPosAction;
+use App\Actions\Inventory\DeductSaleStockAction;
 use App\DataTransferObjects\SaleDraftData;
 use App\Enums\SaleStatus;
 use App\Exceptions\InvalidSaleStateException;
 use App\Models\Sale;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 final class UpdateSaleAction
@@ -15,13 +17,14 @@ final class UpdateSaleAction
         private readonly QuoteSaleAction $quotes,
         private readonly SyncSaleItemsAction $syncItems,
         private readonly CreateClientFromPosAction $clients,
+        private readonly DeductSaleStockAction $stock,
     ) {}
 
-    public function execute(Sale $sale, SaleDraftData $data): Sale
+    public function execute(Sale $sale, SaleDraftData $data, User $actor): Sale
     {
         $quote = $this->quotes->execute($data);
 
-        return DB::transaction(function () use ($sale, $data, $quote): Sale {
+        return DB::transaction(function () use ($sale, $data, $quote, $actor): Sale {
             $locked = Sale::query()->whereKey($sale->id)->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== SaleStatus::Pendiente) {
@@ -54,8 +57,11 @@ final class UpdateSaleAction
 
             $this->syncItems->execute($locked, $quote);
 
+            if ($locked->stock_deducted_at !== null) {
+                $this->stock->reconcile($locked, $quote->consumption, $actor, 'Ajuste de porciones por edición de pedido.');
+            }
+
             return $locked->load(['client', 'seller', 'items.flavors.variant', 'items.options.product', 'items.options.variant', 'payments', 'cashRegisterSession']);
         });
     }
 }
-

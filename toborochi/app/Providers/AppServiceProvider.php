@@ -6,6 +6,7 @@ use App\Models\AppSetting;
 use App\Models\Client;
 use App\Models\Combo;
 use App\Models\InventoryMovement;
+use App\Models\PointsCampaign;
 use App\Models\Product;
 use App\Models\ProductUsage;
 use App\Models\ProductVariant;
@@ -14,10 +15,10 @@ use App\Models\Sale;
 use App\Models\Supply;
 use App\Models\User;
 use App\Policies\AppSettingPolicy;
-use App\Policies\CashRegisterSessionPolicy;
 use App\Policies\ClientPolicy;
 use App\Policies\ComboPolicy;
 use App\Policies\InventoryMovementPolicy;
+use App\Policies\PointsCampaignPolicy;
 use App\Policies\ProductPolicy;
 use App\Policies\ProductUsagePolicy;
 use App\Policies\ProductVariantPolicy;
@@ -54,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ProductUsage::class, ProductUsagePolicy::class);
         Gate::policy(Sale::class, SalePolicy::class);
         Gate::policy(AppSetting::class, AppSettingPolicy::class);
+        Gate::policy(PointsCampaign::class, PointsCampaignPolicy::class);
 
         Gate::define('access-admin', fn (User $user): bool => $user->isAdministrador());
         Gate::define('access-propietario', fn (User $user): bool => $user->isAdministrador() || $user->isPropietario());
@@ -70,8 +72,3 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('delete-records', fn (User $user): bool => $user->isAdministrador());
     }
 }
-
-
-
-
-

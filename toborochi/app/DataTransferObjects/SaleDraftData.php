@@ -15,6 +15,7 @@ final readonly class SaleDraftData
         public ?RegisterClientData $client = null,
         public bool $isTakeaway = false,
         public string $takeawayFeeBs = '0.00',
+        public bool $deductStockOnCreate = false,
     ) {}
 
     /**
@@ -24,6 +25,7 @@ final readonly class SaleDraftData
         array $validated,
         int $userId,
         string $takeawayFeeBs,
+        bool $deductStockOnCreate = false,
     ): self {
         $items = array_map(
             static fn (array $item): SaleItemInput => SaleItemInput::fromArray($item),
@@ -46,6 +48,7 @@ final readonly class SaleDraftData
             client: $client,
             isTakeaway: (bool) ($validated['is_takeaway'] ?? false),
             takeawayFeeBs: $takeawayFeeBs,
+            deductStockOnCreate: $deductStockOnCreate,
         );
     }
 }

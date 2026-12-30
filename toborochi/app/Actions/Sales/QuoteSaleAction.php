@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sales;
 
+use App\Actions\Points\ResolvePointsPromotionAction;
 use App\DataTransferObjects\QuotedComboOption;
 use App\DataTransferObjects\QuotedConsumption;
 use App\DataTransferObjects\QuotedSaleItem;
@@ -19,10 +20,14 @@ use Illuminate\Validation\ValidationException;
 
 final class QuoteSaleAction
 {
-    public function __construct(private readonly RecipeResolver $recipes) {}
+    public function __construct(
+        private readonly RecipeResolver $recipes,
+        private readonly ResolvePointsPromotionAction $pointsPromotion,
+    ) {}
 
     public function execute(SaleDraftData $data): SaleQuote
     {
+        $pointsAllowed = $this->pointsPromotion->execute();
         $items = [];
         $subtotal = '0.00';
         $points = '0.00';
@@ -31,14 +36,15 @@ final class QuoteSaleAction
 
         foreach ($data->items as $index => $item) {
             if ($item->type === SaleItemType::Producto) {
-                $quoted = $this->quoteProduct($item, $index, $requiredBySupply, $supplyNames);
+                $quoted = $this->quoteProduct($item, $index, $requiredBySupply, $supplyNames, $pointsAllowed);
                 $items[] = $quoted;
                 $subtotal = bcadd($subtotal, $quoted->lineTotalBs, 2);
                 $points = bcadd($points, $quoted->pointsEarned, 2);
+
                 continue;
             }
 
-            $quoted = $this->quoteCombo($item, $index, $requiredBySupply, $supplyNames);
+            $quoted = $this->quoteCombo($item, $index, $requiredBySupply, $supplyNames, $pointsAllowed);
             $items[] = $quoted;
             $subtotal = bcadd($subtotal, $quoted->lineTotalBs, 2);
             $points = bcadd($points, $quoted->pointsEarned, 2);
@@ -73,6 +79,7 @@ final class QuoteSaleAction
             takeawayFeeBs: $takeawayFee,
             totalBs: $total,
             pointsEarned: $points,
+            pointsPromotionActive: $pointsAllowed,
         );
     }
 
@@ -80,7 +87,7 @@ final class QuoteSaleAction
      * @param  array<int, string>  $requiredBySupply
      * @param  array<int, string>  $supplyNames
      */
-    private function quoteProduct(SaleItemInput $item, int $index, array &$requiredBySupply, array &$supplyNames): QuotedSaleItem
+    private function quoteProduct(SaleItemInput $item, int $index, array &$requiredBySupply, array &$supplyNames, bool $pointsAllowed): QuotedSaleItem
     {
         $product = Product::query()->find($item->productId);
 
@@ -126,7 +133,7 @@ final class QuoteSaleAction
 
         $unit = number_format((float) $product->price_bs, 2, '.', '');
         $line = bcmul($unit, (string) $item->quantity, 2);
-        $points = bcmul($line, (string) $product->points_multiplier, 2);
+        $points = $pointsAllowed ? bcmul($line, (string) $product->points_multiplier, 2) : '0.00';
 
         return new QuotedSaleItem(
             type: SaleItemType::Producto,
@@ -148,7 +155,7 @@ final class QuoteSaleAction
      * @param  array<int, string>  $requiredBySupply
      * @param  array<int, string>  $supplyNames
      */
-    private function quoteCombo(SaleItemInput $item, int $index, array &$requiredBySupply, array &$supplyNames): QuotedSaleItem
+    private function quoteCombo(SaleItemInput $item, int $index, array &$requiredBySupply, array &$supplyNames, bool $pointsAllowed): QuotedSaleItem
     {
         $combo = Combo::query()->with(['items.options.product', 'items.options.variant'])->find($item->comboId);
 
@@ -196,7 +203,7 @@ final class QuoteSaleAction
 
         $unit = number_format((float) $combo->price_bs, 2, '.', '');
         $line = bcmul($unit, (string) $item->quantity, 2);
-        $points = bcmul($line, (string) $combo->points_multiplier, 2);
+        $points = $pointsAllowed ? bcmul($line, (string) $combo->points_multiplier, 2) : '0.00';
 
         return new QuotedSaleItem(
             type: SaleItemType::Combo,

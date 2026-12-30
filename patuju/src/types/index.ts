@@ -25,6 +25,7 @@ export interface SalesPermissions {
   discardSales: boolean;
   cancelSales: boolean;
   manageTakeawayFee: boolean;
+  managePointsCampaign: boolean;
 }
 
 export interface ReportPermissions {
@@ -53,7 +54,7 @@ export interface NavItem {
   key: string;
   label: string;
   href: string;
-  icon: 'dashboard' | 'products' | 'inventory' | 'clients' | 'orders' | 'reports' | 'promotions' | 'settings' | 'help';
+  icon: 'dashboard' | 'products' | 'inventory' | 'clients' | 'orders' | 'lightOrders' | 'reports' | 'promotions' | 'settings' | 'help';
 }
 
 export interface Client {
@@ -324,6 +325,7 @@ export interface SaleQuote {
   takeawayFeeBs: number;
   totalBs: number;
   pointsEarned: number;
+  pointsPromotionActive: boolean;
 }
 
 export interface SaleClientSnapshot {
@@ -414,7 +416,10 @@ export interface Sale {
   paidTotalBs: number;
   changeBs: number;
   pointsEarned: number;
+  clientPointsBalance: number | null;
   confirmedAt: string | null;
+  stockDeductedAt: string | null;
+  stockDeducted: boolean;
   discardedAt: string | null;
   canceledAt: string | null;
   createdAt: string | null;
@@ -439,8 +444,95 @@ export interface SaleListResult {
   meta: PaginationMeta;
 }
 
+export interface LightOrder extends Sale {
+  day: string;
+}
+
+export interface LightOrderTotals {
+  pendingCount: number;
+  paidCount: number;
+  pendingBs: number;
+  paidBs: number;
+  totalBs: number;
+}
+
+export interface LightOrderDayBucket extends LightOrderTotals {
+  date: string;
+  orders: LightOrder[];
+}
+
+export interface LightOrderGroup {
+  key: string;
+  kind: 'client' | 'name';
+  clientId: number | null;
+  label: string;
+  displayName: string;
+  nick: string | null;
+  totals: LightOrderTotals;
+  days: LightOrderDayBucket[];
+  orders: LightOrder[];
+}
+
+export interface LightConsumptionParams {
+  dateFrom: string;
+  dateTo: string;
+  q: string;
+}
+
+export interface LightConsumptionResponse {
+  data: LightOrderGroup[];
+  meta: {
+    today: string;
+    dateFrom: string;
+    dateTo: string;
+    days: string[];
+    timezone: string;
+    totals: LightOrderTotals;
+  };
+}
+
 export interface AppSettings {
   takeawayFeeBs: string;
+}
+
+export type PointsCampaignStatus = 'base' | 'activa' | 'dada_de_baja' | 'finalizada';
+
+export interface PointsCampaign {
+  id: number | null;
+  name: string;
+  startsOn: string | null;
+  endsOn: string | null;
+  status: PointsCampaignStatus;
+  statusLabel: string;
+  isGeneratingPoints: boolean;
+  hasCampaign: boolean;
+  activatedAt: string | null;
+  deactivatedAt: string | null;
+}
+
+export interface PointsCampaignInput {
+  name: string;
+  startsOn: string;
+  endsOn: string;
+}
+
+export type PointMovementType = 'acumulacion' | 'canje' | 'ajuste' | 'reversion';
+
+export interface PointMovement {
+  id: number;
+  clientId: number;
+  saleId: number | null;
+  movementType: PointMovementType;
+  movementLabel: string;
+  points: number;
+  balanceAfterPoints: number;
+  reference: string | null;
+  happenedAt: string | null;
+}
+
+export interface PointMovementListResult {
+  data: PointMovement[];
+  meta: PaginationMeta & { pointsBalance: number };
 }
 
 export interface DashboardSummary {

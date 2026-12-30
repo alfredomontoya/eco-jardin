@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleHelp,
+  ClipboardList,
   LayoutDashboard,
   Package,
   Settings,
@@ -29,6 +30,7 @@ const iconMap: Record<NavItem['icon'], LucideIcon> = {
   inventory: Boxes,
   clients: Users,
   orders: ShoppingBag,
+  lightOrders: ClipboardList,
   reports: ChartNoAxesCombined,
   promotions: BadgePercent,
   settings: Settings,
@@ -71,7 +73,9 @@ function NavLinks({
       <ul className="space-y-1">
         {visibleItems.map((item) => {
           const Icon = iconMap[item.icon];
-          const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+          const active = item.href === '/'
+            ? pathname === '/'
+            : pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <li key={item.key}>
               <Link

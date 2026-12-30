@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreClientRequest;
 use App\Http\Requests\UpdateClientRequest;
 use App\Http\Resources\ClientResource;
+use App\Http\Resources\PointMovementResource;
 use App\Models\Client;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -80,6 +81,33 @@ final class ClientController extends Controller
         $client->fill($request->validated())->save();
 
         return (new ClientResource($client->refresh()))->response();
+    }
+
+    public function pointMovements(Request $request, Client $client): JsonResponse
+    {
+        Gate::authorize('view', $client);
+
+        $perPage = min(max((int) $request->query('per_page', '15'), 1), 50);
+
+        $movements = $client->pointMovements()
+            ->orderByDesc('happened_at')
+            ->orderByDesc('id')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return PointMovementResource::collection($movements)
+            ->additional([
+                'meta' => [
+                    'points_balance' => (string) $client->points_balance,
+                    'pagination' => [
+                        'current_page' => $movements->currentPage(),
+                        'per_page' => $movements->perPage(),
+                        'total' => $movements->total(),
+                        'last_page' => $movements->lastPage(),
+                    ],
+                ],
+            ])
+            ->response();
     }
 
     public function destroy(Request $request, Client $client): JsonResponse
