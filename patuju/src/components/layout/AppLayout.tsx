@@ -9,7 +9,7 @@ export default function AppLayout({ children, title }: { children: ReactNode; ti
   const { pathname } = useLocation();
 
   useEffect(() => {
-    document.title = `${title} | Patujú · Eco-Jardín`;
+    document.title = `${title} | Club Ojitos`;
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [title, pathname]);
 

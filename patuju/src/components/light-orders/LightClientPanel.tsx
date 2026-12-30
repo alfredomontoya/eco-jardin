@@ -1,7 +1,8 @@
 import { formatDayLabel, formatOrderTime, OrderChips, orderItemsSummary, TotalText } from '@/components/light-orders/LightOrderBits';
 import { formatBs } from '@/lib/utils';
+import { buildConsumptionNoteText, normalizeBolivianPhone, openWhatsApp } from '@/lib/whatsapp';
 import type { LightOrderGroup, Sale } from '@/types';
-import { Ban, CheckCircle2, Pencil, Plus, ReceiptText, Trash2, X } from 'lucide-react';
+import { Ban, CheckCircle2, MessageCircle, Pencil, Plus, ReceiptText, Trash2, X } from 'lucide-react';
 
 type Props = {
   group: LightOrderGroup;
@@ -18,6 +19,10 @@ type Props = {
   onCancel: (sale: Sale) => void;
   onReceipt: (sale: Sale) => void;
   onClose: () => void;
+  clientPhone: string | null;
+  promotionsText: string;
+  rangeFrom: string;
+  rangeTo: string;
 };
 
 export default function LightClientPanel({
@@ -35,6 +40,10 @@ export default function LightClientPanel({
   onCancel,
   onReceipt,
   onClose,
+  clientPhone,
+  promotionsText,
+  rangeFrom,
+  rangeTo,
 }: Props) {
   const visibleOrders = selectedDay
     ? group.orders.filter((order) => order.day === selectedDay)
@@ -71,6 +80,32 @@ export default function LightClientPanel({
           </span>
           <OrderChips totals={group.totals} />
         </div>
+      </div>
+
+      <div className="border-b border-[#eeeeee] px-4 py-3">
+        <button
+          type="button"
+          className="btn-secondary w-full"
+          disabled={ordered.length === 0}
+          onClick={() => openWhatsApp(
+            clientPhone,
+            buildConsumptionNoteText({
+              clientName: group.label,
+              dateFrom: selectedDay ?? rangeFrom,
+              dateTo: selectedDay ?? rangeTo,
+              orders: ordered,
+              promotionsText,
+            }),
+          )}
+        >
+          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+          Enviar nota de consumo por WhatsApp
+        </button>
+        {clientPhone && normalizeBolivianPhone(clientPhone) === null && (
+          <p className="mt-1.5 text-[11px] text-[#8c3535]">
+            Teléfono del socio no válido: se abrirá WhatsApp sin número asignado.
+          </p>
+        )}
       </div>
 
       <div className="light-panel-bar">

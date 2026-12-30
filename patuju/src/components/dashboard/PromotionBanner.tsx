@@ -19,12 +19,12 @@ export default function PromotionBanner() {
             {pointsActive ? 'Promoción activa' : 'Puntos dados de baja'}
           </p>
           <h2 id="promotion-title" className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">
-            Combiná batido y té botánico
+            {campaign.data?.hasCampaign ? campaign.data.name : 'Acumulá puntos con cada compra'}
           </h2>
           <p className="mt-2 max-w-lg text-sm leading-6 text-white/75">
             {pointsActive
-              ? 'Llevá el combo promocional y acumulá puntos para el sorteo de fin de campaña.'
-              : 'Las compras no acumulan puntos en este momento. Los saldos de los socios se conservan.'}
+              ? 'Registrá tu cliente en cada compra y acumulá puntos para el sorteo de fin de campaña.'
+              : 'Las compras no acumulan puntos en este momento. Los saldos y el historial de los socios se conservan.'}
           </p>
           <Link
             to="/promociones"
@@ -36,7 +36,7 @@ export default function PromotionBanner() {
         </div>
         <PatujuImage
           src={PatujuAssets.promotion}
-          alt="Promoción de batido botánico"
+          alt="Promoción de suplementos nutricionales Herbalife"
           className="h-full min-h-[180px] w-full"
           imageClassName="object-cover"
           fallbackLabel="Promoción"

@@ -39,10 +39,15 @@ export function usePointsCampaign() {
   return { campaign, activate, deactivate };
 }
 
-export function useClientPointMovements(clientId: number | null, page = 1, enabled = true) {
+export function useClientPointMovements(
+  clientId: number | null,
+  page = 1,
+  enabled = true,
+  campaign = 'all',
+) {
   return useQuery({
-    queryKey: [...movementsKey, clientId, page],
-    queryFn: () => listClientPointMovements(clientId as number, page),
+    queryKey: [...movementsKey, clientId, page, campaign],
+    queryFn: () => listClientPointMovements(clientId as number, page, campaign),
     enabled: enabled && clientId !== null,
   });
 }

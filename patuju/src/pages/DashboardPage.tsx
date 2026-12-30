@@ -1,4 +1,4 @@
-import DashboardBanner from '@/components/dashboard/DashboardBanner';
+import DailyMotivationCard from '@/components/dashboard/DailyMotivationCard';
 import SalesChart from '@/components/dashboard/SalesChart';
 import StatCard from '@/components/dashboard/StatCard';
 import StockAlerts from '@/components/dashboard/StockAlerts';
@@ -22,27 +22,11 @@ function todayIso(): string {
 }
 
 export default function DashboardPage() {
-  const { permissions } = useAuth();
+  const { user, permissions } = useAuth();
   const canView = permissions.viewGlobalReports;
   const summary = useDashboardSummary({ date: todayIso() }, canView);
 
   const dateLabel = new Intl.DateTimeFormat('es-BO', { dateStyle: 'long' }).format(new Date());
-
-  if (!canView) {
-    return (
-      <div className="space-y-6">
-        <PageHeader title="Dashboard" description="Resumen operativo del club nutricional" />
-        <div className="patuju-card p-5 sm:p-6">
-          <EmptyState
-            icon={AlertCircle}
-            title="Sin acceso a reportes globales"
-            description="Tu rol puede operar ventas y catálogo, pero el dashboard consolidado está disponible para administrador y propietario."
-          />
-        </div>
-      </div>
-    );
-  }
-
   const data = summary.data;
   const stats = data
     ? [
@@ -80,35 +64,47 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Dashboard"
-        description="Resumen operativo del club nutricional"
+        title="Principal"
+        description="Resumen operativo de Club Ojitos"
         actions={
           <>
             <span className="pill pill-neutral">Hoy, {dateLabel}</span>
-            <Link to="/reportes" className="btn-secondary">
-              Ver reportes
-            </Link>
+            {canView && (
+              <Link to="/reportes" className="btn-secondary">
+                Ver reportes
+              </Link>
+            )}
           </>
         }
       />
 
-      <DashboardBanner />
+      <DailyMotivationCard userName={user?.name ?? 'del club'} />
 
-      {summary.isError && (
-        <div className="patuju-card p-5 sm:p-6" role="alert">
+      {!canView && (
+        <div className="patuju-card p-5 sm:p-6">
           <EmptyState
             icon={AlertCircle}
-            title="No pudimos cargar el dashboard"
-            description={asApiError(summary.error)?.message ?? 'Verifica la conexión con Toborochi.'}
+            title="Sin acceso a reportes globales"
+            description="Tu rol puede operar ventas y catálogo, pero los indicadores consolidados están disponibles para administrador y propietario."
           />
         </div>
       )}
 
-      {summary.isPending && (
+      {canView && summary.isError && (
+        <div className="patuju-card p-5 sm:p-6" role="alert">
+          <EmptyState
+            icon={AlertCircle}
+            title="No pudimos cargar la información de la Principal"
+            description={asApiError(summary.error)?.message ?? 'Verificá la conexión con el servidor.'}
+          />
+        </div>
+      )}
+
+      {canView && summary.isPending && (
         <div className="patuju-card p-5 sm:p-6 text-sm text-[#7a7a7a]">Cargando resumen operativo...</div>
       )}
 
-      {data && (
+      {canView && data && (
         <>
           <section aria-label="Indicadores principales">
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

@@ -10,6 +10,7 @@ use App\Http\Requests\UpdateClientRequest;
 use App\Http\Resources\ClientResource;
 use App\Http\Resources\PointMovementResource;
 use App\Models\Client;
+use App\Models\PointsCampaign;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -88,17 +89,72 @@ final class ClientController extends Controller
         Gate::authorize('view', $client);
 
         $perPage = min(max((int) $request->query('per_page', '15'), 1), 50);
+        $filter = trim((string) $request->query('campaign', 'all'));
+        $campaigns = PointsCampaign::query()->orderBy('id')->get();
+        $selectedId = ctype_digit($filter) ? (int) $filter : null;
 
         $movements = $client->pointMovements()
+            ->with('campaign')
+            ->when($filter === 'base', fn ($query) => $query->whereNull('points_campaign_id'))
+            ->when($selectedId !== null, fn ($query) => $query->where('points_campaign_id', $selectedId))
             ->orderByDesc('happened_at')
             ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
 
+        $totals = $client->pointMovements()
+            ->selectRaw('points_campaign_id, SUM(points) as total_points, COUNT(*) as movements_count')
+            ->groupBy('points_campaign_id')
+            ->get()
+            ->keyBy(fn ($row) => $row->points_campaign_id === null ? 'base' : (string) $row->points_campaign_id);
+
+        $formatRow = fn (?object $row): array => [
+            'points' => number_format((float) ($row?->total_points ?? 0), 2, '.', ''),
+            'movements_count' => (int) ($row?->movements_count ?? 0),
+        ];
+
+        $allPoints = '0.00';
+        $allCount = 0;
+        foreach ($totals as $row) {
+            $allPoints = bcadd($allPoints, number_format((float) $row->total_points, 2, '.', ''), 2);
+            $allCount += (int) $row->movements_count;
+        }
+
+        $options = [
+            array_merge(
+                ['id' => null, 'name' => 'Todas las campañas', 'status' => 'all', 'starts_on' => null, 'ends_on' => null],
+                ['points' => $allPoints, 'movements_count' => $allCount],
+            ),
+            array_merge(
+                ['id' => null, 'name' => 'Regla base (sin campaña)', 'status' => 'base', 'starts_on' => null, 'ends_on' => null],
+                $formatRow($totals->get('base')),
+            ),
+        ];
+
+        foreach ($campaigns as $campaign) {
+            $options[] = array_merge([
+                'id' => $campaign->id,
+                'name' => $campaign->name,
+                'status' => $campaign->status->value,
+                'starts_on' => $campaign->starts_on?->toDateString(),
+                'ends_on' => $campaign->ends_on?->toDateString(),
+            ], $formatRow($totals->get((string) $campaign->id)));
+        }
+
+        $selectedKey = $filter === 'base'
+            ? 'base'
+            : ($selectedId !== null ? (string) $selectedId : null);
+        $selectedTotals = $selectedKey === null
+            ? ['points' => $allPoints, 'movements_count' => $allCount]
+            : $formatRow($totals->get($selectedKey));
+
         return PointMovementResource::collection($movements)
             ->additional([
                 'meta' => [
                     'points_balance' => (string) $client->points_balance,
+                    'campaign_points_balance' => $selectedTotals['points'],
+                    'campaign' => $filter,
+                    'campaigns' => $options,
                     'pagination' => [
                         'current_page' => $movements->currentPage(),
                         'per_page' => $movements->perPage(),

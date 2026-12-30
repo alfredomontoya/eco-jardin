@@ -5,11 +5,12 @@ import {
   getLightConsumption,
   updateLightOrder,
 } from '@/lib/lightOrdersApi';
+import { invalidateInventory, queryKeys } from '@/lib/queryKeys';
 import { cancelSale } from '@/lib/salesApi';
 import type { LightConsumptionParams, SaleDraft, SalePaymentInput } from '@/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-const lightOrdersKey = ['light-orders'] as const;
+const lightOrdersKey = queryKeys.lightOrders;
 
 type IdentifiedDraft = { id: number; draft: SaleDraft };
 type ConfirmPayload = { id: number; payments: SalePaymentInput };
@@ -29,11 +30,11 @@ export function useLightOrderActions() {
   const invalidate = async (): Promise<void> => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: lightOrdersKey }),
-      queryClient.invalidateQueries({ queryKey: ['sales'] }),
-      queryClient.invalidateQueries({ queryKey: ['clients'] }),
-      queryClient.invalidateQueries({ queryKey: ['catalog', 'supplies'] }),
-      queryClient.invalidateQueries({ queryKey: ['cash-register', 'current'] }),
-      queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.sales }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.clients }),
+      invalidateInventory(queryClient),
+      queryClient.invalidateQueries({ queryKey: queryKeys.cashRegister }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
     ]);
   };
 

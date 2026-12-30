@@ -155,7 +155,7 @@ export default function SaleItemDialog({
           Agregar a la venta
         </h2>
         <p className="mt-1 text-sm text-[#7a7a7a]">
-          Sabores y opciones se envían a Toborochi para calcular consumo y puntos.
+          Sabores y opciones se envían al servidor para calcular consumo y puntos.
         </p>
 
         <div className="dialog-scroll mt-5 grid gap-4 pr-1 sm:grid-cols-2">

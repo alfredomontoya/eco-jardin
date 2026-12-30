@@ -65,7 +65,7 @@ export default function OrderEditorPage() {
   if (isEditing && saleQuery.isPending) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Cargando pedido" description="Estamos obteniendo el pedido desde Toborochi." actions={<Link to="/pedidos" className="btn-secondary"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Volver a pedidos</Link>} />
+        <PageHeader title="Cargando pedido" description="Estamos obteniendo el pedido desde el servidor." actions={<Link to="/pedidos" className="btn-secondary"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Volver a pedidos</Link>} />
         <div className="patuju-card overflow-hidden"><LoadingSkeleton rows={6} /></div>
       </div>
     );
@@ -76,7 +76,7 @@ export default function OrderEditorPage() {
       <div className="space-y-6">
         <PageHeader title="Pedido" description="No pudimos cargar el pedido." actions={<Link to="/pedidos" className="btn-secondary"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Volver a pedidos</Link>} />
         <div className="patuju-card p-5 sm:p-6" role="alert">
-          <EmptyState icon={AlertCircle} title="No pudimos cargar el pedido" description={asApiError(saleQuery.error)?.message ?? 'Verificá la conexión con Toborochi.'} />
+          <EmptyState icon={AlertCircle} title="No pudimos cargar el pedido" description={asApiError(saleQuery.error)?.message ?? 'Verificá la conexión con el servidor.'} />
         </div>
       </div>
     );
@@ -110,7 +110,7 @@ export default function OrderEditorPage() {
       {(productsQuery.list.isError || combosQuery.list.isError) && (
         <p className="patuju-card flex items-start gap-2 p-4 text-sm text-[#8c3535]" role="alert">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          No pudimos cargar el catálogo activo. Las operaciones del POS estarán limitadas hasta que Toborochi responda.
+          No pudimos cargar el catálogo activo. Las operaciones del POS estarán limitadas hasta que el servidor responda.
         </p>
       )}
 

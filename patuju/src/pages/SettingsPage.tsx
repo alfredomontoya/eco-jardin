@@ -61,7 +61,7 @@ export default function SettingsPage() {
 
     try {
       await updateFee.mutateAsync(feeInput);
-      setFeeNotice('Tarifa de llevado actualizada en Toborochi.');
+      setFeeNotice('Tarifa de llevado actualizada en el servidor.');
     } catch (error) {
       const apiError = asApiError(error);
       setFeeError(
@@ -126,7 +126,7 @@ export default function SettingsPage() {
               <h2 id="permissions-title" className="text-base font-bold text-[#4D4D4D]">
                 Permisos reales
               </h2>
-              <p className="text-xs text-[#7a7a7a]">Definidos por Toborochi según tu rol</p>
+              <p className="text-xs text-[#7a7a7a]">Definidos por el servidor según tu rol</p>
             </div>
           </div>
 
@@ -186,18 +186,18 @@ export default function SettingsPage() {
 
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#7a7a7a]" aria-live="polite">
           <span className="pill pill-neutral">{formatBs(Number(feeInput))}</span>
-          {settings.isError && <span role="alert">No pudimos leer la tarifa desde Toborochi.</span>}
+          {settings.isError && <span role="alert">No pudimos leer la tarifa desde el servidor.</span>}
           {feeNotice && <span className="text-[#4f8f1f]">{feeNotice}</span>}
         </div>
       </section>
 
       <section className="patuju-card p-5 sm:p-6" aria-labelledby="api-title">
         <h2 id="api-title" className="text-base font-bold text-[#4D4D4D]">
-          Conexión con Toborochi
+          Conexión con el servidor
         </h2>
         <p className="mt-1 text-sm text-[#7a7a7a]">Endpoint base configurado para el frontend</p>
         <div className="mt-4">
-          <Field label="VITE_API_URL" htmlFor="settings-api" hint="Definido en el archivo .env de Patujú">
+          <Field label="VITE_API_URL" htmlFor="settings-api" hint="Definido en el archivo .env del panel">
             <input id="settings-api" className="field-control" value={apiUrl} readOnly disabled />
           </Field>
         </div>

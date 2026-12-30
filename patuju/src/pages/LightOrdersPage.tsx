@@ -14,10 +14,13 @@ import { useAuth } from '@/context/AuthContext';
 import { useClients } from '@/hooks/useClients';
 import { useCombos, useProducts } from '@/hooks/useCatalog';
 import { useLightConsumption, useLightOrderActions } from '@/hooks/useLightOrders';
+import { usePointsCampaign } from '@/hooks/usePoints';
 import { useAppSettings } from '@/hooks/useSales';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { asApiError } from '@/lib/api';
+import { demoCombos } from '@/data/demo';
 import { formatBs } from '@/lib/utils';
+import { buildPromotionsTextFromCatalog } from '@/lib/whatsapp';
 import type { LightOrderGroup, LightOrderTotals, Sale, SalePaymentInput } from '@/types';
 import { AlertCircle, ClipboardList, LayoutGrid, List, Plus, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -69,6 +72,7 @@ export default function LightOrdersPage() {
   const consumption = useLightConsumption(consumptionParams);
   const actions = useLightOrderActions();
   const settings = useAppSettings();
+  const pointsCampaign = usePointsCampaign();
   const clientsQuery = useClients({ q: '', status: 'active', page: 1, perPage: 50 });
   const catalogParams = useMemo(() => ({ q: '', status: 'active' as const, page: 1, perPage: 50 }), []);
   const productsQuery = useProducts(catalogParams, permissions.viewCatalog);
@@ -94,6 +98,10 @@ export default function LightOrdersPage() {
   };
   const selectedGroup = groups.find((group) => group.key === selectedKey) ?? null;
   const takeawayFeeBs = settings.settings.data?.takeawayFeeBs ?? '0.00';
+  const promotionsText = buildPromotionsTextFromCatalog(pointsCampaign.campaign.data, demoCombos);
+  const selectedClientPhone = selectedGroup?.clientId !== null && selectedGroup?.clientId !== undefined
+    ? (clientsQuery.list.data?.data.find((client) => client.id === selectedGroup.clientId)?.phone ?? null)
+    : null;
 
   const handleRangeChange = (from: string, to: string): void => {
     setRange({ from, to });
@@ -252,7 +260,7 @@ export default function LightOrdersPage() {
 
       {consumption.isError && (
         <div className="patuju-card space-y-3 p-5 sm:p-6" role="alert">
-          <EmptyState icon={AlertCircle} title="No pudimos cargar el consumo" description={asApiError(consumption.error)?.message ?? 'Verificá la conexión con Toborochi.'} />
+          <EmptyState icon={AlertCircle} title="No pudimos cargar el consumo" description={asApiError(consumption.error)?.message ?? 'Verificá la conexión con el servidor.'} />
           <button type="button" className="btn-secondary" onClick={() => void consumption.refetch()}>
             Reintentar
           </button>
@@ -303,6 +311,10 @@ export default function LightOrdersPage() {
               onCancel={(sale) => setCancelTarget(sale)}
               onReceipt={(sale) => setReceiptSale(sale)}
               onClose={() => { setSelectedKey(null); setSelectedDay(null); }}
+              clientPhone={selectedClientPhone}
+              promotionsText={promotionsText}
+              rangeFrom={range.from}
+              rangeTo={range.to}
             />
           ) : (
             <aside className="patuju-card light-workspace-help p-4 text-sm text-[#7a7a7a]" aria-label="Ayuda de selección">

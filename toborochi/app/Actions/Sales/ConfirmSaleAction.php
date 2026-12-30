@@ -15,6 +15,7 @@ use App\Exceptions\InvalidSaleStateException;
 use App\Models\Client;
 use App\Models\InventoryMovement;
 use App\Models\PointMovement;
+use App\Models\PointsCampaign;
 use App\Models\Sale;
 use App\Models\SalePayment;
 use App\Models\Supply;
@@ -128,6 +129,7 @@ final class ConfirmSaleAction
                 PointMovement::query()->create([
                     'client_id' => $client->id,
                     'sale_id' => $locked->id,
+                    'points_campaign_id' => PointsCampaign::currentGenerating()?->id,
                     'user_id' => $actor->id,
                     'movement_type' => PointMovementType::Acumulacion,
                     'points' => $quote->pointsEarned,

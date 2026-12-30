@@ -1,10 +1,10 @@
 import { apiRequest } from '@/lib/api';
 import type {
-  PaginationMeta,
   PointMovement,
   PointMovementListResult,
   PointsCampaign,
   PointsCampaignInput,
+  PointsCampaignOption,
   PointsCampaignStatus,
 } from '@/types';
 
@@ -25,12 +25,25 @@ type ApiPointMovement = {
   id: number;
   client_id: number;
   sale_id: number | null;
+  points_campaign_id: number | null;
+  points_campaign_name: string | null;
+  points_campaign_status: PointsCampaignStatus | null;
   movement_type: PointMovement['movementType'];
   movement_label: string;
   points: string;
   balance_after_points: string;
   reference: string | null;
   happened_at: string | null;
+};
+
+type ApiCampaignOption = {
+  id: number | null;
+  name: string;
+  status: string;
+  starts_on: string | null;
+  ends_on: string | null;
+  points: string;
+  movements_count: number;
 };
 
 type ApiPagination = {
@@ -60,6 +73,9 @@ function mapMovement(resource: ApiPointMovement): PointMovement {
     id: resource.id,
     clientId: Number(resource.client_id),
     saleId: resource.sale_id === null ? null : Number(resource.sale_id),
+    pointsCampaignId: resource.points_campaign_id === null ? null : Number(resource.points_campaign_id),
+    pointsCampaignName: resource.points_campaign_name ?? null,
+    pointsCampaignStatus: resource.points_campaign_status ?? null,
     movementType: resource.movement_type,
     movementLabel: resource.movement_label,
     points: Number(resource.points),
@@ -93,21 +109,38 @@ export async function deactivatePointsCampaign(): Promise<PointsCampaign> {
   return mapCampaign(data);
 }
 
+function mapCampaignOption(resource: ApiCampaignOption): PointsCampaignOption {
+  return {
+    id: resource.id === null ? null : Number(resource.id),
+    name: resource.name,
+    status: resource.status,
+    startsOn: resource.starts_on,
+    endsOn: resource.ends_on,
+    points: Number(resource.points ?? 0),
+    movementsCount: Number(resource.movements_count ?? 0),
+  };
+}
+
 export async function listClientPointMovements(
   clientId: number,
   page = 1,
+  campaign = 'all',
 ): Promise<PointMovementListResult> {
-  const query = new URLSearchParams({ page: String(page), per_page: '15' });
+  const query = new URLSearchParams({ page: String(page), per_page: '15', campaign });
   const { data, meta } = await apiRequest<ApiPointMovement[]>(
     `/v1/clients/${clientId}/point-movements?${query.toString()}`,
   );
   const pagination = (meta?.pagination ?? {}) as ApiPagination;
-  const resultMeta: PaginationMeta & { pointsBalance: number } = {
+  const rawCampaigns = Array.isArray(meta?.campaigns) ? (meta.campaigns as ApiCampaignOption[]) : [];
+  const resultMeta: PointMovementListResult['meta'] = {
     currentPage: pagination.current_page ?? page,
     perPage: pagination.per_page ?? 15,
     total: pagination.total ?? data.length,
     lastPage: pagination.last_page ?? 1,
     pointsBalance: Number(meta?.points_balance ?? 0),
+    campaignPointsBalance: Number(meta?.campaign_points_balance ?? 0),
+    campaign: String(meta?.campaign ?? campaign),
+    campaigns: rawCampaigns.map(mapCampaignOption),
   };
 
   return { data: data.map(mapMovement), meta: resultMeta };

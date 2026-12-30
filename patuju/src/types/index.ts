@@ -54,7 +54,7 @@ export interface NavItem {
   key: string;
   label: string;
   href: string;
-  icon: 'dashboard' | 'products' | 'inventory' | 'clients' | 'orders' | 'lightOrders' | 'reports' | 'promotions' | 'settings' | 'help';
+  icon: 'dashboard' | 'products' | 'inventory' | 'clients' | 'orders' | 'lightOrders' | 'reports' | 'promotions' | 'settings' | 'help' | 'about';
 }
 
 export interface Client {
@@ -518,10 +518,23 @@ export interface PointsCampaignInput {
 
 export type PointMovementType = 'acumulacion' | 'canje' | 'ajuste' | 'reversion';
 
+export interface PointsCampaignOption {
+  id: number | null;
+  name: string;
+  status: string;
+  startsOn: string | null;
+  endsOn: string | null;
+  points: number;
+  movementsCount: number;
+}
+
 export interface PointMovement {
   id: number;
   clientId: number;
   saleId: number | null;
+  pointsCampaignId: number | null;
+  pointsCampaignName: string | null;
+  pointsCampaignStatus: PointsCampaignStatus | null;
   movementType: PointMovementType;
   movementLabel: string;
   points: number;
@@ -532,7 +545,12 @@ export interface PointMovement {
 
 export interface PointMovementListResult {
   data: PointMovement[];
-  meta: PaginationMeta & { pointsBalance: number };
+  meta: PaginationMeta & {
+    pointsBalance: number;
+    campaignPointsBalance: number;
+    campaign: string;
+    campaigns: PointsCampaignOption[];
+  };
 }
 
 export interface DashboardSummary {

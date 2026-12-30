@@ -12,6 +12,7 @@ import {
   ChevronRight,
   CircleHelp,
   ClipboardList,
+  Info,
   LayoutDashboard,
   Package,
   Settings,
@@ -35,18 +36,25 @@ const iconMap: Record<NavItem['icon'], LucideIcon> = {
   promotions: BadgePercent,
   settings: Settings,
   help: CircleHelp,
+  about: Info,
 };
 
 function Brand({ collapsed }: { collapsed: boolean }) {
   return (
     <div className={cn('flex items-center gap-3 px-4', collapsed && 'justify-center px-2')}>
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7AC143] text-sm font-black text-white shadow-sm">
-        H
-      </div>
+      <img
+        src={PatujuAssets.logoTransparent}
+        alt="Club Ojitos"
+        width={40}
+        height={40}
+        decoding="async"
+        fetchPriority="high"
+        className="h-10 w-10 shrink-0 object-contain"
+      />
       {!collapsed && (
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold tracking-[0.14em] text-white">PATUJÚ</p>
-          <p className="truncate text-[11px] text-white/70">Club Nutricional · Eco-Jardín</p>
+          <p className="truncate text-sm font-bold tracking-[0.14em] text-white">CLUB OJITOS</p>
+          <p className="truncate text-[11px] text-white/70">Suplementos nutricionales Herbalife</p>
         </div>
       )}
     </div>

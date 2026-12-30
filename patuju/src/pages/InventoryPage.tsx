@@ -133,7 +133,7 @@ export default function InventoryPage() {
     <div className="space-y-6">
       <PageHeader
         title="Inventario"
-        description="Compra envases, repone porciones y revisa el Kardex real de Toborochi."
+        description="Compra envases, repone porciones y revisa el Kardex real de el servidor."
       />
 
       {notice && (
@@ -165,7 +165,7 @@ export default function InventoryPage() {
             <div className="mt-4"><LoadingSkeleton rows={4} /></div>
           ) : supplies.isError ? (
             <div className="mt-4">
-              <EmptyState icon={AlertCircle} title="No pudimos cargar insumos" description={asApiError(supplies.error)?.message ?? 'Revisa la conexión con Toborochi.'} />
+              <EmptyState icon={AlertCircle} title="No pudimos cargar insumos" description={asApiError(supplies.error)?.message ?? 'Revisa la conexión con el servidor.'} />
             </div>
           ) : (supplies.data ?? []).length === 0 ? (
             <div className="mt-4">
@@ -222,7 +222,7 @@ export default function InventoryPage() {
         {purchases.list.isPending ? (
           <LoadingSkeleton rows={5} />
         ) : purchases.list.isError ? (
-          <div className="p-5"><EmptyState icon={AlertCircle} title="No pudimos cargar compras" description={purchaseError?.message ?? 'Revisa la conexión con Toborochi.'} action={<button type="button" className="btn-secondary" onClick={() => void purchases.list.refetch()}>Reintentar</button>} /></div>
+          <div className="p-5"><EmptyState icon={AlertCircle} title="No pudimos cargar compras" description={purchaseError?.message ?? 'Revisa la conexión con el servidor.'} action={<button type="button" className="btn-secondary" onClick={() => void purchases.list.refetch()}>Reintentar</button>} /></div>
         ) : (
           <>
             <DataTable
@@ -248,7 +248,7 @@ export default function InventoryPage() {
         {movements.isPending ? (
           <LoadingSkeleton rows={5} />
         ) : movements.isError ? (
-          <div className="p-5"><EmptyState icon={AlertCircle} title="No pudimos cargar el Kardex" description={movementError?.message ?? 'Revisa la conexión con Toborochi.'} action={<button type="button" className="btn-secondary" onClick={() => void movements.refetch()}>Reintentar</button>} /></div>
+          <div className="p-5"><EmptyState icon={AlertCircle} title="No pudimos cargar el Kardex" description={movementError?.message ?? 'Revisa la conexión con el servidor.'} action={<button type="button" className="btn-secondary" onClick={() => void movements.refetch()}>Reintentar</button>} /></div>
         ) : (
           <>
             <DataTable

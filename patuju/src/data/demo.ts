@@ -2,7 +2,7 @@ import { PatujuAssets } from '@/lib/assets';
 import type { Combo, NavItem, Order, Purchase, StockAlert, Supply } from '@/types';
 
 export const navItems: NavItem[] = [
-  { key: 'dashboard', label: 'Dashboard', href: '/', icon: 'dashboard' },
+  { key: 'dashboard', label: 'Principal', href: '/', icon: 'dashboard' },
   { key: 'products', label: 'Productos', href: '/productos', icon: 'products' },
   { key: 'inventory', label: 'Inventario', href: '/inventario', icon: 'inventory' },
   { key: 'clients', label: 'Clientes', href: '/clientes', icon: 'clients' },
@@ -12,6 +12,7 @@ export const navItems: NavItem[] = [
   { key: 'promotions', label: 'Promociones', href: '/promociones', icon: 'promotions' },
   { key: 'settings', label: 'Configuración', href: '/configuracion', icon: 'settings' },
   { key: 'help', label: 'Ayuda', href: '/ayuda', icon: 'help' },
+  { key: 'about', label: 'Acerca de', href: '/acerca-de', icon: 'about' },
 ];
 
 export const demoSupplies: Supply[] = [

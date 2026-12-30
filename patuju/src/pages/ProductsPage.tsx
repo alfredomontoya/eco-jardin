@@ -118,7 +118,7 @@ export default function ProductsPage() {
     try {
       if (editor.item) {
         await productsCatalog.update.mutateAsync({ id: editor.item.id, input });
-        setNotice({ kind: 'success', message: 'Producto actualizado en Toborochi.' });
+        setNotice({ kind: 'success', message: 'Producto actualizado en Club Ojitos.' });
 
         if (canDelete) {
           const keptIds = new Set(
@@ -134,7 +134,7 @@ export default function ProductsPage() {
         }
       } else {
         await productsCatalog.create.mutateAsync(input);
-        setNotice({ kind: 'success', message: 'Producto registrado en Toborochi.' });
+        setNotice({ kind: 'success', message: 'Producto registrado en Club Ojitos.' });
       }
       closeEditor();
     } catch (error) {
@@ -150,10 +150,10 @@ export default function ProductsPage() {
     try {
       if (editor.item) {
         await suppliesCatalog.update.mutateAsync({ id: editor.item.id, input });
-        setNotice({ kind: 'success', message: 'Insumo actualizado en Toborochi.' });
+        setNotice({ kind: 'success', message: 'Insumo actualizado en Club Ojitos.' });
       } else {
         await suppliesCatalog.create.mutateAsync(input);
-        setNotice({ kind: 'success', message: 'Insumo registrado en Toborochi.' });
+        setNotice({ kind: 'success', message: 'Insumo registrado en Club Ojitos.' });
       }
       closeEditor();
     } catch (error) {
@@ -169,10 +169,10 @@ export default function ProductsPage() {
     try {
       if (editor.item) {
         await combosCatalog.update.mutateAsync({ id: editor.item.id, input });
-        setNotice({ kind: 'success', message: 'Combo actualizado en Toborochi.' });
+        setNotice({ kind: 'success', message: 'Combo actualizado en Club Ojitos.' });
       } else {
         await combosCatalog.create.mutateAsync(input);
-        setNotice({ kind: 'success', message: 'Combo registrado en Toborochi.' });
+        setNotice({ kind: 'success', message: 'Combo registrado en Club Ojitos.' });
       }
       closeEditor();
     } catch (error) {
@@ -550,8 +550,8 @@ export default function ProductsPage() {
       title="No pudimos cargar el catálogo"
       description={
         catalogError
-          ? `${catalogError.message} (código ${catalogError.status}). Revisá la conexión con Toborochi y volvé a intentar.`
-          : 'Revisá la conexión con Toborochi y volvé a intentar.'
+          ? `${catalogError.message} (código ${catalogError.status}). Revisá la conexión con Club Ojitos y volvé a intentar.`
+          : 'Revisá la conexión con Club Ojitos y volvé a intentar.'
       }
       action={
         <button type="button" className="btn-secondary" onClick={() => void activeQuery.refetch()}>
@@ -565,7 +565,7 @@ export default function ProductsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Productos"
-        description="Catálogo base, sabores, insumos y combos de Toborochi"
+        description="Catálogo base, sabores, insumos y combos de Club Ojitos"
         actions={
           canManage[tab] && status === 'active' ? (
             <button type="button" className="btn-primary" onClick={openCreate}>
@@ -707,7 +707,7 @@ export default function ProductsPage() {
       </section>
 
       <p className="text-xs text-[#8a8a8a]">
-        Cambios sincronizados con Toborochi. Solo un administrador puede dar de baja y restaurar
+        Cambios sincronizados con Club Ojitos. Solo un administrador puede dar de baja y restaurar
         registros del catálogo.
       </p>
 

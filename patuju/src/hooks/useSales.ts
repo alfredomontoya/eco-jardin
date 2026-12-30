@@ -14,13 +14,14 @@ import {
   updateSale,
   updateTakeawayFee,
 } from '@/lib/salesApi';
+import { invalidateInventory, queryKeys } from '@/lib/queryKeys';
 import type { SaleDraft, SaleListParams, SalePaymentInput } from '@/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-const salesKey = ['sales'] as const;
+const salesKey = queryKeys.sales;
 const quoteKey = ['sales', 'quote'] as const;
-const settingsKey = ['settings'] as const;
-const cashRegisterKey = ['cash-register', 'current'] as const;
+const settingsKey = queryKeys.settings;
+const cashRegisterKey = queryKeys.cashRegister;
 
 type IdentifiedDraft = { id: number; draft: SaleDraft };
 type ConfirmPayload = { id: number; payments: SalePaymentInput };
@@ -74,9 +75,9 @@ export function useSalesActions() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: salesKey }),
       queryClient.invalidateQueries({ queryKey: cashRegisterKey }),
-      queryClient.invalidateQueries({ queryKey: ['clients'] }),
-      queryClient.invalidateQueries({ queryKey: ['catalog', 'supplies'] }),
-      queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.clients }),
+      invalidateInventory(queryClient),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
     ]);
   };
 

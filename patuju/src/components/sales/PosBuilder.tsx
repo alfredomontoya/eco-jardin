@@ -488,7 +488,7 @@ export default function PosBuilder({ products, combos, takeawayFeeBs, editingSal
 
               {visibleProducts.length === 0 && visibleCombos.length === 0 && (
                 <div className="mt-4">
-                  <EmptyState icon={Package} title="No hay productos para mostrar" description="Ajusta el filtro o verifica que existan productos/combos activos en Toborochi." />
+                  <EmptyState icon={Package} title="No hay productos para mostrar" description="Ajustá el filtro o verificá que existan productos y combos activos." />
                 </div>
               )}
             </div>

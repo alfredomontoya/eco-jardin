@@ -8,8 +8,9 @@ import { usePointsCampaign } from '@/hooks/usePoints';
 import { asApiError, type ValidationErrors } from '@/lib/api';
 import { demoCombos } from '@/data/demo';
 import { formatBs } from '@/lib/utils';
+import { buildPromotionsTextFromCatalog, openWhatsApp } from '@/lib/whatsapp';
 import type { Combo } from '@/types';
-import { AlertCircle, Gift, Power, RotateCcw, Trophy } from 'lucide-react';
+import { AlertCircle, Gift, MessageCircle, Power, RotateCcw, Trophy } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 
 const columns: DataTableColumn<Combo>[] = [
@@ -129,13 +130,24 @@ export default function PromotionsPage() {
         title="Promociones y campañas"
         description="Parámetros de puntos, rifas y combos promocionales"
         actions={
-          campaign.isPending ? (
-            <Badge variant="neutral">Cargando...</Badge>
-          ) : (
-            <Badge variant={active ? 'green' : 'neutral'}>
-              {active ? 'Puntos activos' : 'Puntos desactivados'}
-            </Badge>
-          )
+          <>
+            {campaign.isPending ? (
+              <Badge variant="neutral">Cargando...</Badge>
+            ) : (
+              <Badge variant={active ? 'green' : 'neutral'}>
+                {active ? 'Puntos activos' : 'Puntos desactivados'}
+              </Badge>
+            )}
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={campaign.isPending}
+              onClick={() => openWhatsApp(null, buildPromotionsTextFromCatalog(current, demoCombos))}
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Compartir promociones
+            </button>
+          </>
         }
       />
 
@@ -239,6 +251,7 @@ export default function PromotionsPage() {
               </div>
               <p className="text-xs text-[#8a8a8a]">
                 Iniciar o reiniciar reemplaza la campaña activa sin borrar saldos ni movimientos.
+                En Clientes → Puntos podés filtrar el historial de cada socio por campaña anterior.
               </p>
             </form>
           ) : (
@@ -281,7 +294,7 @@ export default function PromotionsPage() {
             </Field>
             <p className="rounded-xl border border-dashed border-[#DDDDDD] p-3 text-xs text-[#8a8a8a]">
               Los canjes de números de rifa y productos por puntos se conectarán cuando se defina su
-              parametrización en Toborochi.
+              parametrización en el servidor.
             </p>
           </div>
         </section>

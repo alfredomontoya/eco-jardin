@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'client_id', 'sale_id', 'user_id', 'movement_type',
+    'client_id', 'sale_id', 'points_campaign_id', 'user_id', 'movement_type',
     'points', 'balance_after_points', 'reference', 'happened_at',
 ])]
 class PointMovement extends Model
@@ -41,5 +41,10 @@ class PointMovement extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function campaign(): BelongsTo
+    {
+        return $this->belongsTo(PointsCampaign::class, 'points_campaign_id');
     }
 }

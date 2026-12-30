@@ -127,7 +127,7 @@ export default function OrdersPage() {
 
         {salesQuery.isError && (
           <div className="patuju-card p-5 sm:p-6" role="alert">
-            <EmptyState icon={AlertCircle} title="No pudimos cargar los pedidos" description={asApiError(salesQuery.error)?.message ?? 'Verificá la conexión con Toborochi.'} />
+            <EmptyState icon={AlertCircle} title="No pudimos cargar los pedidos" description={asApiError(salesQuery.error)?.message ?? 'Verificá la conexión con el servidor.'} />
           </div>
         )}
 

@@ -228,6 +228,88 @@ it('validates campaign dates', function (): void {
     ])->assertStatus(422)->assertJsonValidationErrors('ends_on');
 });
 
+it('attributes point movements to each campaign and filters the ledger by campaign', function (): void {
+    ['user' => $user, 'client' => $client, 'product' => $product, 'variant' => $variant] = pointsCampaignContext();
+    $payload = pointsCampaignPayload($client->id, $product->id, $variant->id);
+
+    $first = $this->actingAs($user)->postJson('/api/v1/points-campaign/activate', [
+        'name' => 'Campaña anterior',
+        'starts_on' => today()->toDateString(),
+        'ends_on' => today()->addDays(30)->toDateString(),
+    ])->assertOk()->json('data.id');
+
+    $saleOne = $this->actingAs($user)->postJson('/api/v1/sales', $payload)->json('data.id');
+    $this->actingAs($user)->postJson("/api/v1/sales/{$saleOne}/confirm", pointsCampaignConfirmPayload())->assertOk();
+
+    $second = $this->actingAs($user)->postJson('/api/v1/points-campaign/activate', [
+        'name' => 'Campaña nueva',
+        'starts_on' => today()->toDateString(),
+        'ends_on' => today()->addDays(30)->toDateString(),
+    ])->assertOk()->json('data.id');
+
+    $saleTwo = $this->actingAs($user)->postJson('/api/v1/sales', $payload)->json('data.id');
+    $this->actingAs($user)->postJson("/api/v1/sales/{$saleTwo}/confirm", pointsCampaignConfirmPayload())->assertOk();
+
+    expect(PointMovement::query()->where('sale_id', $saleOne)->value('points_campaign_id'))->toBe($first);
+    expect(PointMovement::query()->where('sale_id', $saleTwo)->value('points_campaign_id'))->toBe($second);
+
+    $this->actingAs($user)->getJson("/api/v1/clients/{$client->id}/point-movements?campaign={$first}")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.points_campaign_id', $first)
+        ->assertJsonPath('data.0.points_campaign_name', 'Campaña anterior')
+        ->assertJsonPath('meta.campaign_points_balance', '30.00')
+        ->assertJsonPath('meta.points_balance', '60.00')
+        ->assertJsonPath('meta.campaigns.0.name', 'Todas las campañas')
+        ->assertJsonPath('meta.campaigns.0.points', '60.00');
+
+    $this->actingAs($user)->getJson("/api/v1/clients/{$client->id}/point-movements?campaign=base")
+        ->assertOk()
+        ->assertJsonCount(0, 'data')
+        ->assertJsonPath('meta.campaign_points_balance', '0.00');
+
+    $this->actingAs($user)->getJson("/api/v1/clients/{$client->id}/point-movements?campaign=all")
+        ->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('meta.campaign_points_balance', '60.00');
+});
+
+it('keeps base rule movements without campaign and assigns reversions to the original campaign', function (): void {
+    ['user' => $user, 'client' => $client, 'product' => $product, 'variant' => $variant] = pointsCampaignContext();
+    $payload = pointsCampaignPayload($client->id, $product->id, $variant->id);
+
+    $baseSale = $this->actingAs($user)->postJson('/api/v1/sales', $payload)->json('data.id');
+    $this->actingAs($user)->postJson("/api/v1/sales/{$baseSale}/confirm", pointsCampaignConfirmPayload())->assertOk();
+
+    expect(PointMovement::query()->where('sale_id', $baseSale)->value('points_campaign_id'))->toBeNull();
+
+    $campaignId = $this->actingAs($user)->postJson('/api/v1/points-campaign/activate', [
+        'name' => 'Campaña con anulación',
+        'starts_on' => today()->toDateString(),
+        'ends_on' => today()->addDays(15)->toDateString(),
+    ])->assertOk()->json('data.id');
+
+    $sale = $this->actingAs($user)->postJson('/api/v1/sales', $payload)->json('data.id');
+    $this->actingAs($user)->postJson("/api/v1/sales/{$sale}/confirm", pointsCampaignConfirmPayload())->assertOk();
+
+    $admin = User::factory()->administrador()->create();
+    $this->actingAs($admin)->postJson("/api/v1/sales/{$sale}/cancel")->assertOk();
+
+    $reversion = PointMovement::query()->where('sale_id', $sale)->where('movement_type', 'reversion')->firstOrFail();
+    expect($reversion->points_campaign_id)->toBe($campaignId);
+
+    $this->actingAs($user)->getJson("/api/v1/clients/{$client->id}/point-movements?campaign=base")
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('meta.campaigns.1.name', 'Regla base (sin campaña)')
+        ->assertJsonPath('meta.campaigns.1.points', '30.00');
+
+    $this->actingAs($user)->getJson("/api/v1/clients/{$client->id}/point-movements?campaign={$campaignId}")
+        ->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('meta.campaign_points_balance', '0.00');
+});
+
 it('lists point movements with signed values and requires authentication', function (): void {
     ['user' => $user, 'client' => $client] = pointsCampaignContext();
 

@@ -128,7 +128,7 @@ export default function ProductFormDialog({
           {product ? 'Editar producto' : 'Nuevo producto'}
         </h2>
         <p className="mt-1 text-sm text-[#7a7a7a]">
-          Sabores, publicación y puntos se guardan en Toborochi.
+          Sabores, publicación y puntos se guardan en el sistema.
         </p>
 
         <div className="dialog-scroll mt-5 grid gap-4 pr-1 sm:grid-cols-2">

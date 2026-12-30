@@ -81,7 +81,7 @@ export default function PurchaseCreateForm({ canViewCosts, onCreated }: Props) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-[#4D4D4D]">Registrar compra de envases</h2>
-          <p className="mt-1 text-sm text-[#7a7a7a]">Ingresa envases cerrados y Toborochi sumará porciones al stock (Kardex).</p>
+          <p className="mt-1 text-sm text-[#7a7a7a]">Ingresá envases cerrados y el sistema sumará porciones al stock (Kardex).</p>
         </div>
         <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#7AC143]/12 text-[#5a9a2a]">
           <PackagePlus className="h-5 w-5" aria-hidden="true" />

@@ -14,7 +14,7 @@ Route::get('/', function () {
         ['method' => 'GET', 'path' => '/api/v1/clients', 'auth' => true, 'description' => 'Lista clientes (filtros: q, status, page, per_page).'],
         ['method' => 'POST', 'path' => '/api/v1/clients', 'auth' => true, 'description' => 'Crea un cliente.'],
         ['method' => 'GET', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Muestra un cliente (incluye saldo de puntos).'],
-        ['method' => 'GET', 'path' => '/api/v1/clients/{client}/point-movements', 'auth' => true, 'description' => 'Historial de movimientos de puntos del cliente (page, per_page).'],
+        ['method' => 'GET', 'path' => '/api/v1/clients/{client}/point-movements', 'auth' => true, 'description' => 'Historial de movimientos de puntos del cliente (campaign=all|base|<id>, page, per_page).'],
         ['method' => 'PATCH', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Actualiza un cliente.'],
         ['method' => 'DELETE', 'path' => '/api/v1/clients/{client}', 'auth' => true, 'description' => 'Elimina (soft delete) un cliente.'],
         ['method' => 'POST', 'path' => '/api/v1/clients/{client}/restore', 'auth' => true, 'description' => 'Restaura un cliente eliminado.'],
@@ -57,7 +57,7 @@ Route::get('/', function () {
         ['method' => 'GET', 'path' => '/api/v1/cash-register/current', 'auth' => true, 'description' => 'Obtiene la caja diaria actual.'],
         ['method' => 'POST', 'path' => '/api/v1/cash-register/open', 'auth' => true, 'description' => 'Abre la caja diaria.'],
         ['method' => 'POST', 'path' => '/api/v1/cash-register/close', 'auth' => true, 'description' => 'Cierra la caja diaria.'],
-        ['method' => 'GET', 'path' => '/api/v1/dashboard/summary', 'auth' => true, 'description' => 'Resumen del dashboard (ventas, por hora, por vendedor, stock bajo).'],
+        ['method' => 'GET', 'path' => '/api/v1/dashboard/summary', 'auth' => true, 'description' => 'Resumen de la pantalla Principal (ventas, por hora, por vendedor, stock bajo).'],
         ['method' => 'GET', 'path' => '/api/v1/settings/takeaway-fee', 'auth' => true, 'description' => 'Obtiene la tarifa de llevado.'],
         ['method' => 'PUT', 'path' => '/api/v1/settings/takeaway-fee', 'auth' => true, 'description' => 'Actualiza la tarifa de llevado.'],
         ['method' => 'GET', 'path' => '/api/v1/points-campaign', 'auth' => true, 'description' => 'Consulta la promoción de puntos vigente o la regla base.'],
@@ -88,7 +88,7 @@ Route::get('/', function () {
     $apiBase = url('/api/v1');
     $health = url('/up');
     $csrf = url('/sanctum/csrf-cookie');
-    $name = (string) config('app.name', 'Toborochi');
+    $name = 'Club Ojitos';
 
     ob_start();
     ?>
@@ -136,9 +136,9 @@ Route::get('/', function () {
 <body>
   <div class="wrap">
     <section class="hero">
-      <span class="eyebrow">Toborochi · Backend API</span>
+      <span class="eyebrow">Club Ojitos · Backend API</span>
       <h1><?= $esc($name) ?> API</h1>
-      <p class="lead">Backend del ecosistema Jardín. Esta instancia expone solo la API REST (sin frontend web). Usa Patujú u otro cliente para operar el sistema.</p>
+      <p class="lead">Servicios del club de suplementos nutricionales Herbalife. Esta instancia expone la API REST que consume el panel de gestión de Club Ojitos.</p>
       <div class="meta">
         <div class="meta-card"><div class="meta-label">Base API</div><div class="meta-value"><a href="<?= $esc($apiBase) ?>"><?= $esc($apiBase) ?></a></div></div>
         <div class="meta-card"><div class="meta-label">Health</div><div class="meta-value"><a href="<?= $esc($health) ?>"><?= $esc($health) ?></a></div></div>
@@ -172,7 +172,7 @@ Route::get('/', function () {
     </div>
 
     <div class="note">
-      <strong>Uso SPA:</strong> para clientes web (Patujú) la autenticación usa Sanctum con cookie de sesión. Antes de mutaciones pide <code>/sanctum/csrf-cookie</code> y envía <code>X-XSRF-TOKEN</code>. Las respuestas JSON usan el formato <code>{ data, meta? }</code>.
+      <strong>Uso SPA:</strong> para el panel web de Club Ojitos la autenticación usa Sanctum con cookie de sesión. Antes de mutaciones pide <code>/sanctum/csrf-cookie</code> y envía <code>X-XSRF-TOKEN</code>. Las respuestas JSON usan el formato <code>{ data, meta? }</code>.
       <br><br>
       <strong>JSON:</strong> también puedes consultar <code>/api</code> o <code>/api/v1</code> para obtener este catálogo en formato JSON.
     </div>

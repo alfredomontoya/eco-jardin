@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Database\Seeders\SandraUserSeeder;
 
 function frontendHeaders(): array
 {
@@ -89,4 +90,33 @@ it('returns the authenticated user and permissions from me', function () {
 
 it('requires authentication for me', function () {
     $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+});
+
+it('seeds Sandra as owner and allows login with the sandrita alias', function () {
+    $this->seed(SandraUserSeeder::class);
+
+    $user = User::query()->where('email', 'sandrita@'.config('auth.login_domain', 'Toborochi.local'))->firstOrFail();
+    expect($user->name)->toBe('Sandra Arandia Hinojosa');
+
+    $csrfResponse = $this->withHeaders(frontendHeaders())
+        ->get('/sanctum/csrf-cookie')
+        ->assertNoContent();
+
+    $cookies = csrfCookiesFrom($csrfResponse);
+
+    $this->withHeaders(frontendHeaders())
+        ->withUnencryptedCookies($cookies)
+        ->withHeader('X-XSRF-TOKEN', urldecode($cookies['XSRF-TOKEN']))
+        ->postJson('/api/v1/auth/login', [
+            'email' => 'sandrita',
+            'password' => 'flaquita',
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.user.name', 'Sandra Arandia Hinojosa')
+        ->assertJsonPath('data.user.role', 'owner')
+        ->assertJsonPath('data.user.canDeleteRecords', false)
+        ->assertJsonPath('data.permissions.managePointsCampaign', true)
+        ->assertJsonPath('data.permissions.deleteClients', false);
+
+    $this->assertAuthenticatedAs($user);
 });

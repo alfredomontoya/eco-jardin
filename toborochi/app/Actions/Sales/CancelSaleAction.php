@@ -36,9 +36,15 @@ final class CancelSaleAction
                 $client->points_balance = $balanceAfter;
                 $client->save();
 
+                $campaignId = PointMovement::query()
+                    ->where('sale_id', $locked->id)
+                    ->where('movement_type', PointMovementType::Acumulacion)
+                    ->value('points_campaign_id');
+
                 PointMovement::query()->create([
                     'client_id' => $client->id,
                     'sale_id' => $locked->id,
+                    'points_campaign_id' => $campaignId,
                     'user_id' => $actor->id,
                     'movement_type' => PointMovementType::Reversion,
                     'points' => '-'.$earned,

@@ -1,16 +1,17 @@
+import { invalidateInventory, queryKeys } from '@/lib/queryKeys';
 import { createPurchase, listInventoryMovements, listPurchases, listSupplyOptions, type MovementListParams, type PurchaseInput, type PurchaseListParams } from '@/lib/purchasesApi';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-const purchasesKey = ['purchases'] as const;
-const movementsKey = ['inventory-movements'] as const;
-const supplyOptionsKey = ['supplies', 'options'] as const;
+const purchasesKey = queryKeys.purchases;
+const movementsKey = queryKeys.inventoryMovements;
+const supplyOptionsKey = queryKeys.supplyOptions;
 
 export function useSupplyOptions(enabled = true) {
   return useQuery({
     queryKey: supplyOptionsKey,
     queryFn: listSupplyOptions,
     enabled,
-    staleTime: 60_000,
+    staleTime: 0,
   });
 }
 
@@ -28,11 +29,8 @@ export function usePurchases(params: PurchaseListParams, enabled = true) {
     mutationFn: (input: PurchaseInput) => createPurchase(input),
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: purchasesKey }),
-        queryClient.invalidateQueries({ queryKey: movementsKey }),
-        queryClient.invalidateQueries({ queryKey: ['catalog', 'supplies'] }),
-        queryClient.invalidateQueries({ queryKey: supplyOptionsKey }),
-        queryClient.invalidateQueries({ queryKey: ['dashboard'] }),
+        invalidateInventory(queryClient),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
       ]);
     },
   });
@@ -46,5 +44,6 @@ export function useInventoryMovements(params: MovementListParams, enabled = true
     queryFn: () => listInventoryMovements(params),
     enabled,
     placeholderData: (previous) => previous,
+    staleTime: 0,
   });
 }

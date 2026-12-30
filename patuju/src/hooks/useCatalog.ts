@@ -13,13 +13,14 @@ import {
   updateSupply,
   type CatalogListParams,
 } from '@/lib/catalogApi';
+import { queryKeys } from '@/lib/queryKeys';
 import type { ComboInput, ProductInput, SupplyInput } from '@/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-const productsKey = ['catalog', 'products'] as const;
-const suppliesKey = ['catalog', 'supplies'] as const;
-const combosKey = ['catalog', 'combos'] as const;
-const productOptionsKey = ['catalog', 'product-options'] as const;
+const productsKey = queryKeys.catalogProducts;
+const suppliesKey = queryKeys.catalogSupplies;
+const combosKey = queryKeys.catalogCombos;
+const productOptionsKey = queryKeys.catalogProductOptions;
 
 export type CatalogResource = 'products' | 'supplies' | 'combos';
 
@@ -50,7 +51,11 @@ export function useProducts(params: CatalogListParams, enabled = true) {
 
 export function useSupplies(params: CatalogListParams, enabled = true) {
   const queryClient = useQueryClient();
-  const invalidate = (): Promise<void> => queryClient.invalidateQueries({ queryKey: suppliesKey });
+  const invalidate = (): Promise<void> =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: suppliesKey }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.supplyOptions }),
+    ]).then(() => undefined);
 
   const list = useQuery({
     queryKey: [...suppliesKey, params],

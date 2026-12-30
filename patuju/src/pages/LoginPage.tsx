@@ -3,7 +3,7 @@ import PatujuImage from '@/components/ui/PatujuImage';
 import { useAuth } from '@/context/AuthContext';
 import { PatujuAssets } from '@/lib/assets';
 import { ApiError, firstValidationError, type ValidationErrors } from '@/lib/api';
-import { AlertCircle, Leaf } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 
 export default function LoginPage() {
@@ -28,7 +28,7 @@ export default function LoginPage() {
         setErrors(error.errors);
       } else {
         setMessage(
-          'No pudimos conectar con Toborochi. Revisá VITE_API_URL, que el backend esté corriendo y que el puerto de Patujú esté permitido en CORS.',
+          'No pudimos conectar con el servidor de Club Ojitos. Revisá que esté corriendo y que el origen esté permitido en CORS.',
         );
       }
     } finally {
@@ -41,19 +41,25 @@ export default function LoginPage() {
       <section className="flex items-center justify-center px-5 py-10 sm:px-10">
         <div className="w-full max-w-md">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#7AC143] text-white">
-              <Leaf className="h-5 w-5" aria-hidden="true" />
-            </div>
+            <img
+              src={PatujuAssets.logoTransparent}
+              alt="Club Ojitos"
+              width={44}
+              height={44}
+              decoding="async"
+              fetchPriority="high"
+              className="h-11 w-11 shrink-0 object-contain"
+            />
             <div>
-              <p className="text-sm font-black tracking-[0.2em] text-[#4D4D4D]">PATUJÚ</p>
-              <p className="text-xs text-[#7a7a7a]">Panel operativo · Eco-Jardín</p>
+              <p className="text-sm font-black tracking-[0.2em] text-[#4D4D4D]">CLUB OJITOS</p>
+              <p className="text-xs text-[#7a7a7a]">Suplementos nutricionales Herbalife</p>
             </div>
           </div>
 
           <div className="mt-8">
             <h1 className="text-2xl font-bold text-[#4D4D4D]">Ingresá a tu cuenta</h1>
             <p className="mt-2 text-sm leading-6 text-[#7a7a7a]">
-              Usá las credenciales de tu usuario de Toborochi para gestionar el club.
+              Usá tu usuario y contraseña para gestionar ventas, clientes y campañas de Club Ojitos.
             </p>
           </div>
 
@@ -87,7 +93,7 @@ export default function LoginPage() {
                 type="text"
                 inputMode="email"
                 autoComplete="username"
-                placeholder="admin@Toborochi.local"
+                placeholder="tu usuario o correo"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 required
@@ -117,7 +123,7 @@ export default function LoginPage() {
           </form>
 
           <p className="mt-6 text-center text-xs text-[#8a8a8a]">
-            La sesión se mantiene de forma segura mediante cookies httpOnly de Toborochi.
+            Tu sesión se mantiene de forma segura mientras trabajás en el panel.
           </p>
         </div>
       </section>
@@ -133,7 +139,7 @@ export default function LoginPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#4D4D4D]/90 via-[#4D4D4D]/25 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-12 text-white">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/70">
-            Club de Nutrición Herbalife
+            Club Ojitos · Nutrición Herbalife
           </p>
           <h2 className="mt-3 max-w-lg text-3xl font-bold leading-tight">
             Productos, clientes y campañas en un solo lugar.

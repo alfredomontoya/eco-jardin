@@ -52,7 +52,7 @@ export default function ClientPicker({ selection, canRegister, onSelect, onClear
               {selection.kind === 'existing'
                 ? `${selection.pointsBalance === undefined ? '' : `${formatNumber(selection.pointsBalance)} puntos · `}Cliente registrado`
                 : selection.kind === 'new'
-                  ? 'Se registrará en Toborochi al guardar la venta.'
+                  ? 'Se registrará en Club Ojitos al guardar la venta.'
                   : selection.kind === 'named'
                     ? 'Venta con nombre, sin registro ni acumulación de puntos.'
                     : 'Venta anónima: sin cliente y sin puntos.'}
@@ -162,7 +162,7 @@ export default function ClientPicker({ selection, canRegister, onSelect, onClear
             {canSearch && clientsQuery.isFetching && <p className="text-xs text-[#7a7a7a]">Buscando...</p>}
             {clientsQuery.isError && (
               <p className="field-error" role="alert">
-                No pudimos consultar los clientes de Toborochi.
+                No pudimos consultar los clientes del servidor.
               </p>
             )}
             {canSearch && !clientsQuery.isFetching && !clientsQuery.isError && options.length === 0 && (

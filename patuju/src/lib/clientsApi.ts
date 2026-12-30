@@ -99,6 +99,11 @@ export async function listClients(params: ClientListParams): Promise<ClientListR
   };
 }
 
+export async function getClient(clientId: number): Promise<Client> {
+  const { data } = await apiRequest<ApiClient>(`/v1/clients/${clientId}`);
+  return mapClient(data);
+}
+
 export async function createClient(input: ClientInput): Promise<Client> {
   const { data } = await apiRequest<ApiClient>('/v1/clients', {
     method: 'POST',

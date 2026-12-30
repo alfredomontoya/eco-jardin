@@ -183,10 +183,10 @@ export default function ClientsPage() {
     try {
       if (editing) {
         await update.mutateAsync({ id: editing.id, input });
-        setNotice({ kind: 'success', message: 'Cliente actualizado en Toborochi.' });
+        setNotice({ kind: 'success', message: 'Cliente actualizado en Club Ojitos.' });
       } else {
         await create.mutateAsync(input);
-        setNotice({ kind: 'success', message: 'Cliente registrado en Toborochi.' });
+        setNotice({ kind: 'success', message: 'Cliente registrado en Club Ojitos.' });
       }
       closeForm();
     } catch (error) {
@@ -229,7 +229,7 @@ export default function ClientsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Clientes"
-        description="Fichas de socios registradas en Toborochi"
+        description="Fichas de socios registradas en Club Ojitos"
         actions={
           canCreate ? (
             <button
@@ -285,7 +285,7 @@ export default function ClientsPage() {
           </div>
           <div>
             <p className="text-sm font-semibold text-[#4D4D4D]">Datos en vivo</p>
-            <p className="text-xs text-[#7a7a7a]">Sincronizado con Toborochi</p>
+            <p className="text-xs text-[#7a7a7a]">Sincronizado con Club Ojitos</p>
           </div>
         </div>
       </section>
@@ -338,7 +338,7 @@ export default function ClientsPage() {
           <EmptyState
             icon={AlertCircle}
             title="No pudimos cargar los clientes"
-            description="Revisá la conexión con Toborochi y volvé a intentar."
+            description="Revisá la conexión con Club Ojitos y volvé a intentar."
             action={
               <button type="button" className="btn-secondary" onClick={() => void list.refetch()}>
                 Reintentar

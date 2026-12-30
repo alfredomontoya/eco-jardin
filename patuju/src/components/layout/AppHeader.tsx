@@ -2,6 +2,7 @@ import GlobalSearch from '@/components/layout/GlobalSearch';
 import NotificationDropdown from '@/components/layout/NotificationDropdown';
 import UserDropdown from '@/components/layout/UserDropdown';
 import { useUi } from '@/context/UiContext';
+import { PatujuAssets } from '@/lib/assets';
 import { Menu, Settings } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -20,6 +21,16 @@ export default function AppHeader() {
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
+
+        <img
+          src={PatujuAssets.logoTransparent}
+          alt="Club Ojitos"
+          width={32}
+          height={32}
+          decoding="async"
+          fetchPriority="high"
+          className="h-8 w-8 shrink-0 object-contain lg:hidden"
+        />
 
         <GlobalSearch />
 

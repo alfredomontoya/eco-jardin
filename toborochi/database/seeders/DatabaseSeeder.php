@@ -48,6 +48,8 @@ class DatabaseSeeder extends Seeder
             ['value' => '0.00'],
         );
 
+        $this->call(SandraUserSeeder::class);
+
         Client::factory()->count(30)->create();
         $this->seedCatalog();
     }

@@ -74,7 +74,7 @@ export default function ReportsPage() {
 
       {summary.isError && (
         <div className="patuju-card p-5 sm:p-6" role="alert">
-          <EmptyState icon={AlertCircle} title="No pudimos cargar los reportes" description={asApiError(summary.error)?.message ?? 'Verifica la conexión con Toborochi.'} />
+          <EmptyState icon={AlertCircle} title="No pudimos cargar los reportes" description={asApiError(summary.error)?.message ?? 'Verifica la conexión con el servidor.'} />
         </div>
       )}
 

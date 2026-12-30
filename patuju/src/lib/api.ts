@@ -147,7 +147,7 @@ export async function apiRequest<T>(
   } catch (error) {
     if (error instanceof TypeError) {
       throw new ApiError(
-        'No pudimos conectar con Toborochi. Verificá que esté corriendo y que el origen de Patujú esté permitido en CORS.',
+        'No pudimos conectar con el servidor de Club Ojitos. Verificá que esté corriendo y que el origen esté permitido en CORS.',
         0,
       );
     }
@@ -169,7 +169,7 @@ export async function apiRequest<T>(
         ? 'Tu sesión expiró. Inicia sesión nuevamente.'
         : response.status === 419
           ? 'Tu sesión o token CSRF expiró. Recarga la página e inicia sesión nuevamente.'
-          : `Error ${response.status} al consultar Toborochi`;
+          : `Error ${response.status} al consultar el servidor`;
     const message =
       response.status === 401 && rawMessage?.toLowerCase() === 'unauthenticated.'
         ? defaultMessage

@@ -1,6 +1,17 @@
+import { demoCombos } from '@/data/demo';
+import { usePointsCampaign } from '@/hooks/usePoints';
+import { getClient } from '@/lib/clientsApi';
 import { formatBs, formatNumber } from '@/lib/utils';
+import {
+  buildPromotionsTextFromCatalog,
+  buildReceiptText,
+  CLUB_NAME,
+  normalizeBolivianPhone,
+  openWhatsApp,
+} from '@/lib/whatsapp';
 import type { Sale } from '@/types';
-import { Printer } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { MessageCircle, Printer } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 
 type Props = {
@@ -28,6 +39,15 @@ export default function SaleReceiptDialog({ sale, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const open = sale !== null;
+  const campaign = usePointsCampaign();
+  const clientDetails = useQuery({
+    queryKey: ['client', sale?.clientId ?? null],
+    queryFn: () => getClient(sale?.clientId as number),
+    enabled: open && sale?.clientId !== null && sale?.clientId !== undefined,
+  });
+  const promotionsText = buildPromotionsTextFromCatalog(campaign.campaign.data, demoCombos);
+  const message = sale ? buildReceiptText(sale, promotionsText) : '';
+  const phone = clientDetails.data?.phone ?? null;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -53,8 +73,8 @@ export default function SaleReceiptDialog({ sale, onClose }: Props) {
           <div className="dialog-scroll mt-5 pr-1">
             <div className="receipt-print mx-auto rounded-xl border border-[#DDDDDD] bg-white p-4 text-sm text-[#4D4D4D]">
               <div className="receipt-ticket-header border-b border-dashed border-[#CCCCCC] pb-3 text-center">
-                <p className="text-base font-bold tracking-wide">Eco Jardín</p>
-                <p className="text-[11px] text-[#6f6f6f]">Club de Nutrición Herbalife</p>
+                <p className="text-base font-bold tracking-wide">{CLUB_NAME}</p>
+                <p className="text-[11px] text-[#6f6f6f]">Suplementos nutricionales Herbalife</p>
                 <p className="mt-2 text-xs font-semibold">COMPROBANTE DE VENTA</p>
                 <p className="text-sm font-bold">{sale.code}</p>
                 <p className="mt-1 text-[11px] text-[#6f6f6f]">{formatDateTime(sale.confirmedAt ?? sale.createdAt)}</p>
@@ -124,10 +144,22 @@ export default function SaleReceiptDialog({ sale, onClose }: Props) {
           </div>
         )}
 
-        <div className="mt-6 flex shrink-0 flex-wrap justify-end gap-2 print:hidden">
+        <div className="mt-6 flex shrink-0 flex-wrap items-center justify-end gap-2 print:hidden">
+          {sale?.client && phone && normalizeBolivianPhone(phone) === null && (
+            <span className="mr-auto text-xs text-[#8c3535]">Teléfono del socio no válido: se abrirá WhatsApp sin número.</span>
+          )}
           <button type="button" className="btn-secondary" onClick={() => window.print()}>
             <Printer className="h-4 w-4" aria-hidden="true" />
             Imprimir ticket
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={!sale}
+            onClick={() => openWhatsApp(phone, message)}
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            Enviar por WhatsApp
           </button>
           <button type="button" className="btn-primary" onClick={() => dialogRef.current?.close()}>
             Cerrar

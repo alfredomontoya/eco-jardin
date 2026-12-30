@@ -10,6 +10,8 @@ const routes: Array<{ terms: string[]; path: string }> = [
   { terms: ['promocion', 'promo'], path: '/promociones' },
   { terms: ['config', 'perfil', 'ajuste'], path: '/configuracion' },
   { terms: ['ayuda', 'help'], path: '/ayuda' },
+  { terms: ['acerca', 'mision', 'vision', 'grupo', 'ojitos'], path: '/acerca-de' },
+  { terms: ['principal', 'inicio', 'dashboard'], path: '/' },
 ];
 
 export default function GlobalSearch({ compact = false }: { compact?: boolean }) {
@@ -28,7 +30,7 @@ export default function GlobalSearch({ compact = false }: { compact?: boolean })
     <search className={compact ? 'relative w-full' : 'relative hidden w-full max-w-md md:block'}>
       <form onSubmit={submit} role="search">
         <label className="visually-hidden" htmlFor={compact ? 'global-search-mobile' : 'global-search'}>
-          Buscar módulos de Patujú
+          Buscar módulos de Club Ojitos
         </label>
         <Search
           className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8a8a]"

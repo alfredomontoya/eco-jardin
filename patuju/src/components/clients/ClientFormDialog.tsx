@@ -81,7 +81,7 @@ export default function ClientFormDialog({
           {client ? 'Editar cliente' : 'Nuevo cliente'}
         </h2>
         <p className="mt-1 text-sm text-[#7a7a7a]">
-          Los cambios se guardan directamente en Toborochi.
+          Los cambios se guardan directamente en el sistema.
         </p>
 
         <div className="dialog-scroll mt-5 grid gap-4 pr-1 sm:grid-cols-2">

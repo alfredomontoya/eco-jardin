@@ -89,5 +89,5 @@ export default function SalesHistoryTable({ sales, canEdit, canConfirm, canDisca
     [canCancel, canConfirm, canDiscard, canEdit, onCancel, onConfirm, onDiscard, onEdit, onReceipt],
   );
 
-  return <DataTable caption="Historial de ventas registradas en Toborochi" columns={columns} rows={sales} rowKey={(sale) => sale.id} />;
+  return <DataTable caption="Historial de ventas registradas en Club Ojitos" columns={columns} rows={sales} rowKey={(sale) => sale.id} />;
 }

@@ -18,7 +18,7 @@ export default function MobileNavigation() {
   const { permissions } = useAuth();
 
   const items: NavEntry[] = [
-    { label: 'Inicio', to: '/', icon: LayoutDashboard, visible: true },
+    { label: 'Principal', to: '/', icon: LayoutDashboard, visible: true },
     { label: 'Productos', to: '/productos', icon: Package, visible: true },
     { label: 'Inventario', to: '/inventario', icon: Boxes, visible: permissions.manageSupplies },
     { label: 'Pedidos', to: '/pedidos', icon: ShoppingBag, visible: true },

@@ -60,4 +60,11 @@ class PointsCampaign extends Model
     {
         return static::query()->orderByDesc('id')->first();
     }
+
+    public static function currentGenerating(?Carbon $at = null): ?self
+    {
+        $campaign = static::query()->orderByDesc('id')->lockForUpdate()->first();
+
+        return $campaign !== null && $campaign->isGeneratingPoints($at) ? $campaign : null;
+    }
 }

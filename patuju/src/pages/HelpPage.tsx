@@ -1,26 +1,32 @@
 import PageHeader from '@/components/ui/PageHeader';
-import { CircleHelp, MessageCircle, ShieldCheck } from 'lucide-react';
+import { CircleHelp, Info, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const faqs = [
   {
-    question: '¿Qué es Patujú?',
+    question: '¿Qué es Club Ojitos?',
     answer:
-      'Es el panel web operativo del Club de Nutrición Herbalife. Permite consultar ventas, clientes, productos, pedidos y campañas del ecosistema Jardín.',
+      'Es un club local de venta de suplementos nutricionales Herbalife. Desde este panel se gestionan ventas, clientes, inventario, pedidos y campañas de puntos.',
   },
   {
     question: '¿De dónde vienen los datos que veo?',
     answer:
-      'El módulo de Clientes lee y escribe en vivo en Toborochi mediante la API configurada en VITE_API_URL. Los demás módulos todavía usan datos demostrativos tipados.',
+      'Todos los módulos leen y escriben en vivo en el servidor del club mediante la API configurada en el entorno, con permisos definidos por tu rol.',
   },
   {
     question: '¿Por qué algunas acciones están deshabilitadas?',
     answer:
-      'Cada escritura se habilita solo cuando su regla de negocio existe en Toborochi. Así evitamos simulaciones que no respeten inventario, puntos ni permisos.',
+      'Cada acción se habilita solo cuando tu rol tiene permiso y la regla de negocio existe en el servidor. Así se protegen el inventario, los puntos y la auditoría.',
   },
   {
     question: '¿El Propietario puede eliminar registros?',
     answer:
-      'No. La regla del ecosistema Jardín prohíbe que el Propietario elimine datos bajo cualquier circunstancia. Solo el Administrador podrá hacerlo con auditoría.',
+      'No. La regla del club prohíbe que el Propietario elimine datos bajo cualquier circunstancia. Solo el Administrador puede dar de baja registros con auditoría.',
+  },
+  {
+    question: '¿Se pierden los puntos al iniciar una nueva promoción?',
+    answer:
+      'No. El saldo acumulado y el historial se conservan. En la ficha de cada socio podés filtrar el historial por campaña para consultar los puntos de promociones anteriores.',
   },
 ];
 
@@ -29,7 +35,7 @@ export default function HelpPage() {
     <div className="space-y-6">
       <PageHeader
         title="Ayuda"
-        description="Preguntas frecuentes y consideraciones del esqueleto Patujú"
+        description="Preguntas frecuentes y reglas de Club Ojitos"
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.8fr)]">
@@ -62,21 +68,21 @@ export default function HelpPage() {
         </section>
 
         <aside className="space-y-6">
-          <section className="patuju-card p-5 sm:p-6" aria-labelledby="contact-title">
+          <section className="patuju-card p-5 sm:p-6" aria-labelledby="about-link-title">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4D4D4D]/8 text-[#4D4D4D]">
-                <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                <Info className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h2 id="contact-title" className="text-base font-bold text-[#4D4D4D]">
-                Contacto
+              <h2 id="about-link-title" className="text-base font-bold text-[#4D4D4D]">
+                Sobre el club
               </h2>
             </div>
             <p className="mt-4 text-sm leading-6 text-[#6f6f6f]">
-              Para soporte operativo, comunicarse con la administración del club.
+              Conocé nuestra misión, visión y el grupo de implementación de Club Ojitos.
             </p>
-            <a href="mailto:club@ecojardin.bo" className="btn-primary mt-5 w-full">
-              Escribir al club
-            </a>
+            <Link to="/acerca-de" className="btn-primary mt-5 w-full">
+              Acerca de Club Ojitos
+            </Link>
           </section>
 
           <section className="patuju-card p-5 sm:p-6" aria-labelledby="rules-title">
@@ -85,13 +91,13 @@ export default function HelpPage() {
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </div>
               <h2 id="rules-title" className="text-base font-bold text-[#4D4D4D]">
-                Reglas del ecosistema
+                Reglas del club
               </h2>
             </div>
             <ul className="mt-4 space-y-2 text-sm text-[#6f6f6f]">
-              <li>· 1 Bs de compra = 1 punto.</li>
+              <li>· 1 Bs de compra = 1 punto (según el multiplicador del producto).</li>
               <li>· Las operaciones críticas se ejecutan en transacciones.</li>
-              <li>· Las imágenes actuales son placeholders de desarrollo.</li>
+              <li>· Los saldos e historial de puntos se conservan entre campañas.</li>
             </ul>
           </section>
         </aside>
